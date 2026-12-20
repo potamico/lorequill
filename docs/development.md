@@ -49,8 +49,10 @@ Linux or WSL installation, Electron's shared libraries may be missing. On Ubuntu
 
 ```bash
 sudo apt update
-sudo apt install -y libnss3 libnspr4 libasound2t64 libgbm1 libgtk-3-0t64
+sudo apt install -y libnss3 libnspr4 libasound2t64 libgbm1 libgtk-3-0t64 libxkbfile1 libsecret-1-0
 ```
+
+VS Code's own modules need the last two, for the keyboard layout and for signing in.
 
 On older Ubuntu or Debian releases the audio package is called `libasound2` and the GTK package
 `libgtk-3-0`. WSL with WSLg already provides a display.
@@ -281,7 +283,7 @@ Workflows live in `.github/workflows/`. They only use GitHub-provided services a
 | `publish.yml`           | release published, manual              | Publishes the release VSIX to the Visual Studio Marketplace and Open VSX after approval in the environments `marketplace` and `openvsx` (trusted publishing, no tokens); skips versions already published                                                                                                                                                                                                                                                                                                  |
 | `codeql.yml`            | push to `main`, pull requests, weekly  | CodeQL code scanning for JavaScript/TypeScript and for the workflow files                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `dependency-review.yml` | pull requests                          | Fails when a pull request adds a runtime dependency with a known vulnerability (moderate or higher) or with a GPL, AGPL, or SSPL license                                                                                                                                                                                                                                                                                                                                                                   |
-| `dependabot.yml`        | weekly (Monday)                        | Grouped update pull requests for npm packages, GitHub Actions, and the Python packages of the documentation, with a seven-day cooldown for new releases                                                                                                                                                                                                                                                                                                                                                    |
+| `dependabot.yml`        | monthly; security updates at once      | Grouped update pull requests for npm packages, GitHub Actions, and the Python packages of the documentation, with a seven-day cooldown for new releases; security updates of development tooling are grouped too                                                                                                                                                                                                                                                                                           |
 
 `.gitattributes` forces LF line endings so Prettier and the byte-exact fixtures behave the same on
 Windows runners.
