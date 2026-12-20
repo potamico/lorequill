@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import type { DisposableLike } from "../core/disposable";
 import type { Translate } from "../core/i18n";
 import type { FolderRegistry } from "../folders/folder-registry";
 import { pathInside } from "../folders/uri-paths";
@@ -42,7 +43,7 @@ const WEBVIEW_COMMANDS = {
  * text editor, the switch between the Lorequill and text editors, and the editor commands.
  */
 export function registerEditor(
-  subscriptions: vscode.Disposable[],
+  subscriptions: DisposableLike[],
   extensionUri: vscode.Uri,
   registry: FolderRegistry,
   translate: Translate,

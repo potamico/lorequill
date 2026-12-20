@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import type { DisposableLike } from "../core/disposable";
 import { buildOutline, headingAt, type OutlineNode } from "../core/outline";
 import type { PageEditorProvider } from "./page-editor";
 
@@ -18,7 +19,7 @@ export class OutlineTreeProvider
   implements vscode.TreeDataProvider<OutlineNode>, vscode.Disposable
 {
   private readonly changeEmitter = new vscode.EventEmitter<undefined>();
-  private readonly subscriptions: vscode.Disposable[];
+  private readonly subscriptions: DisposableLike[];
   private readonly view: vscode.TreeView<OutlineNode>;
   private roots: OutlineNode[] = [];
   private refreshTimer: ReturnType<typeof setTimeout> | undefined;
