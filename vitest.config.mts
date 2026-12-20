@@ -6,5 +6,13 @@ export default defineConfig({
   test: {
     include: ["packages/*/test/unit/**/*.test.ts"],
     environment: "node",
+    // `npm run test:coverage`: a report without a threshold. All sources are listed, also those
+    // that no unit test loads.
+    coverage: {
+      provider: "v8",
+      include: ["packages/*/src/**/*.ts"],
+      exclude: ["**/generated/**", "**/*.d.ts"],
+      reporter: ["text", "html"],
+    },
   },
 });

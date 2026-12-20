@@ -121,6 +121,7 @@ Run these from the repository root.
 | `npm run format:check`     | Check formatting with Prettier                                                   |
 | `npm run format`           | Apply Prettier formatting                                                        |
 | `npm run test:unit`        | Run Vitest unit and fixture tests                                                |
+| `npm run test:coverage`    | Run the unit tests and report which code they reach, per directory               |
 | `npm run test:integration` | Build, then run VS Code extension-host tests with `@vscode/test-electron`        |
 | `npm run test:webview`     | Run the editor webview tests in Chromium with Playwright (after `npm run build`) |
 | `npm test`                 | Run unit tests, then integration tests                                           |
@@ -209,6 +210,11 @@ cairosvg packages/extension/resources/icon.svg --output-width 256 --output-heigh
 ## Testing layout
 
 - **Unit and fixture tests:** Vitest, in `packages/<name>/test/unit/`. These must not import `vscode`.
+  `npm run test:coverage` measures them with V8 coverage, prints a table per source directory, and
+  writes a browsable report to `coverage/`. There is no threshold and no CI gate. The time budget tests are left
+  out, because the measurement slows them down. Only unit tests
+  count: code that integration, webview, or child-process tests cover (the VS Code adapters, the
+  webview, `cli.ts`, `server.ts`) shows as uncovered, although it is tested.
 - **Integration tests:** Mocha inside the VS Code extension host, in
   `packages/extension/test/integration/`. They are compiled to `packages/extension/out/` by
   `tsc -p tsconfig.test.json` and started by `test/integration/runTest.ts`.
