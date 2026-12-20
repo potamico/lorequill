@@ -215,6 +215,9 @@ cairosvg packages/extension/resources/icon.svg --output-width 256 --output-heigh
   out, because the measurement slows them down. Only unit tests
   count: code that integration, webview, or child-process tests cover (the VS Code adapters, the
   webview, `cli.ts`, `server.ts`) shows as uncovered, although it is tested.
+  `packages/editor/test/unit/parser-parity.test.ts` compares the editor's Markdown parser with the
+  one of the checks and the preview (decision D39). When it fails after a change or an update, adapt
+  the editor's side, or list the difference there with its reason.
 - **Integration tests:** Mocha inside the VS Code extension host, in
   `packages/extension/test/integration/`. They are compiled to `packages/extension/out/` by
   `tsc -p tsconfig.test.json` and started by `test/integration/runTest.ts`.

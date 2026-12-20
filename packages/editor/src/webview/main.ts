@@ -1,7 +1,6 @@
 import "@vscode/codicons/dist/codicon.css";
 import "./main.css";
 import { defaultKeymap, indentLess, indentMore } from "@codemirror/commands";
-import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
@@ -51,9 +50,8 @@ import {
   type WebviewMessage,
 } from "../protocol";
 import { offsetOf, SyncClient, type ViewInstruction } from "../sync-client";
-import { admonitionSyntax } from "../admonition-syntax";
-import { singleTildeStrikethrough } from "../strikethrough-syntax";
-import { codeHighlighter, codeLanguages } from "../code-languages";
+import { editorMarkdown } from "../editor-markdown";
+import { codeHighlighter } from "../code-languages";
 import { linkTargetAt } from "../link-at";
 import { focusTableCell } from "./table-grid-view";
 import type { PreviewContext } from "../render";
@@ -254,14 +252,7 @@ const view = new EditorView({
       EditorView.cspNonce.of(nonce),
       // No CodeMirror history: undo and redo belong to the VS Code document (§7). The Markdown
       // keymap continues lists and quotes on Enter and ends them on an empty item (§8).
-      // Fenced code blocks are parsed with the language named in their info string (§8).
-      // Strikethrough takes one or two tildes, as in GFM and the preview.
-      markdown({
-        base: markdownLanguage,
-        addKeymap: true,
-        extensions: [admonitionSyntax, singleTildeStrikethrough],
-        codeLanguages: codeLanguages(),
-      }),
+      editorMarkdown(),
       // In a table, Tab and Shift+Tab move between cells and Enter adds a row (§8). Outside a
       // table these commands decline, so Tab indents lists and Enter continues them.
       Prec.high(
