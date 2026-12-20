@@ -11,6 +11,7 @@ import {
   type LanguageClientOptions,
   type ServerOptions,
 } from "vscode-languageclient/node";
+import type { DisposableLike } from "../core/disposable";
 import { localizeFinding } from "../core/findings";
 import type { Translate } from "../core/i18n";
 import type { Logger } from "../core/logger";
@@ -96,7 +97,7 @@ export class LanguageServerController {
   ) {}
 
   /** Registers the trust listener and `Check Pages`, and starts the server when trusted. */
-  register(subscriptions: vscode.Disposable[]): void {
+  register(subscriptions: DisposableLike[]): void {
     subscriptions.push(
       vscode.workspace.onDidGrantWorkspaceTrust(() => {
         void this.ensure();

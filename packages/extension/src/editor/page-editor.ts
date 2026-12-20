@@ -17,6 +17,7 @@ import { posix } from "node:path";
 import { resolveLinkDestination } from "@lorequill/markdown";
 import * as vscode from "vscode";
 import type { LinkService } from "./link-service";
+import type { DisposableLike } from "../core/disposable";
 import type { MessageKey, Translate } from "../core/i18n";
 import { findAnchorLine } from "../core/outline";
 import { countWords, readingMinutes } from "../core/page-stats";
@@ -373,7 +374,7 @@ export class PageEditorProvider
   readonly onDidChangeActivePage = this.activeEmitter.event;
   /** Fires when the cursor of the active Lorequill editor moves. */
   readonly onDidChangeCursor = this.cursorEmitter.event;
-  private readonly subscriptions: vscode.Disposable[];
+  private readonly subscriptions: DisposableLike[];
   private readonly positionItem: vscode.StatusBarItem;
   private readonly statsItem: vscode.StatusBarItem;
   private statsTimer: ReturnType<typeof setTimeout> | undefined;

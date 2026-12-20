@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import type { DisposableLike } from "../core/disposable";
 import type { Translate } from "../core/i18n";
 import type { Logger } from "../core/logger";
 import type { FolderRegistry } from "../folders/folder-registry";
@@ -26,7 +27,7 @@ export interface ReviewFeature {
  * item that follows the repository of the page the author works on.
  */
 export function registerReview(
-  subscriptions: vscode.Disposable[],
+  subscriptions: DisposableLike[],
   deps: {
     readonly registry: FolderRegistry;
     readonly git: GitAdapter;

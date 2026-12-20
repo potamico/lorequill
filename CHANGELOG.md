@@ -24,6 +24,12 @@ the check engine, the CLI, and the GitHub Action. The format follows
 
 - Deleting or renaming the `.lorequill` directory as a whole is noticed like deleting the profile.
 
+### Security
+
+- Updated the bundled `minimatch` to 11.0.10, which fixes slow compilation of long wildcard
+  patterns (GHSA-cf2h-pxjq-68xw), unbounded memory use of its pattern cache (GHSA-hqmv-qgp3-jx75),
+  and wrong escaping of literal text (GHSA-c859-jr93-m5j4).
+
 ## [0.3.1] - 2026-11-17
 
 ### Changed
