@@ -42,7 +42,23 @@ export const en = {
   // Actions
   "action.openProfile": "Open profile",
   "action.gettingStarted": "Open Getting started",
+  "action.createProfile": "Create a profile…",
   "action.openPage": "Open page",
+
+  // Create Profile
+  "newprofile.title": "Create Profile",
+  "newprofile.rootPrompt":
+    "Directory with the Markdown pages, relative to the workspace folder. A single dot is the folder itself.",
+  "newprofile.chooseFolder": "Workspace folder for the new profile",
+  "newprofile.root.invalid": '"{root}" is not a relative directory inside the workspace folder.',
+  "newprofile.root.missing": 'The directory "{root}" does not exist.',
+  "newprofile.root.outside": '"{root}" resolves to a location outside the workspace folder.',
+  "newprofile.exists": "{folder} already has a profile.",
+  "newprofile.allExist": "Every workspace folder already has a profile.",
+  "newprofile.noFolder": "Open a local folder first; the profile is created in it.",
+  "newprofile.outside":
+    "The profile was not created: .lorequill resolves to a location outside the workspace folder.",
+  "newprofile.failed": "The profile .lorequill/config.yaml could not be created.",
 
   // Details of a profile problem
   "profile.problemAtLine": "Line {line}: {message}",

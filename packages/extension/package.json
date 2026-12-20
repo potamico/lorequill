@@ -88,6 +88,11 @@
         "category": "Lorequill"
       },
       {
+        "command": "lorequill.createProfile",
+        "title": "%lorequill.command.createProfile%",
+        "category": "Lorequill"
+      },
+      {
         "command": "lorequill.openInEditor",
         "title": "%lorequill.command.openInEditor%",
         "category": "Lorequill",
@@ -390,6 +395,10 @@
         {
           "command": "lorequill.openProfile",
           "when": "lorequill.enabled && isWorkspaceTrusted"
+        },
+        {
+          "command": "lorequill.createProfile",
+          "when": "workspaceFolderCount != 0 && isWorkspaceTrusted"
         },
         {
           "command": "lorequill.openInEditor",

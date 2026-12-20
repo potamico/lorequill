@@ -103,10 +103,12 @@ suite("Plain editing (folder without a profile)", () => {
       () => outline(api.pagesTree()),
       (tree) => tree.length > 0,
     );
-    assert.equal(lines.length, 1);
+    assert.equal(lines.length, 2);
     assert.match(lines[0] ?? "", /No profile found/);
     assert.match(lines[0] ?? "", /The editor works on any Markdown file/);
     assert.equal(api.pagesTree()[0]?.command, "vscode.open", "opens Getting started");
+    assert.equal(lines[1], "Create a profile…");
+    assert.equal(api.pagesTree()[1]?.command, "lorequill.createProfile");
   });
 
   test("offers the Markdown files of the folder as link targets", async () => {
@@ -178,5 +180,33 @@ suite("Plain editing (folder without a profile)", () => {
       () => contextOf(probe),
       (context) => context?.managed === false,
     );
+  });
+
+  test("creates a minimal profile that shows the pages, and never replaces it", async () => {
+    api = await activateExtension();
+    const probe = await session(api, first());
+    assert.equal(await api.createProfile({}), undefined, "cancelled");
+    assert.equal(await api.createProfile({ root: "missing" }), undefined, "no such directory");
+    await assert.rejects(readFile(profile()), "nothing was written");
+
+    const uri = await api.createProfile({ root: "./notes/" });
+    assert.equal(uri?.fsPath, fileUri(".lorequill", "config.yaml").fsPath);
+    assert.equal(vscode.window.activeTextEditor?.document.uri.fsPath, uri.fsPath);
+    const text = await readFile(profile(), "utf8");
+    assert.match(text, /^ {2}root: notes$/m);
+
+    await waitFor(
+      "the pages of the new profile",
+      () => outline(api.pagesTree()),
+      (lines) => lines.some((line) => line.includes("[second.md]")),
+    );
+    await waitFor(
+      "the open editor to become managed",
+      () => contextOf(probe),
+      (context) => context?.managed === true,
+    );
+
+    assert.equal(await api.createProfile({ root: "." }), undefined, "a profile exists");
+    assert.equal(await readFile(profile(), "utf8"), text);
   });
 });

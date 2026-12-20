@@ -29,8 +29,12 @@ The editor also works on any Markdown file. Right-click a `.md` file in the Expl
 preview and the table grid, **Outline**, **Properties** for the front matter, and link completion
 for the Markdown files of the folder. Pages, checks, **Commit**, and **Submit for Review** need a
 profile; VS Code's own Git features stay available. Links are not updated when you move files; for
-that, VS Code has the setting `markdown.updateLinksOnFileMove.enabled`. Once you add a profile,
-open editors switch to the full feature set.
+that, VS Code has the setting `markdown.updateLinksOnFileMove.enabled`.
+
+To add a profile, choose **Create a profile…** in the Pages view or run **Lorequill: Create
+Profile**. Lorequill asks for the directory with the pages, proposing `docs` if it exists, and
+writes a minimal `.lorequill/config.yaml`. The Pages view then lists the pages, and open editors
+switch to the full feature set.
 
 ## The repository profile
 

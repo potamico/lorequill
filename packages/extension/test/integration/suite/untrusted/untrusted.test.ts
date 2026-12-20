@@ -40,6 +40,11 @@ suite("Untrusted workspace", () => {
     assert.equal(api.languageServerRunning(), false);
   });
 
+  test("creates no profile", async () => {
+    const api = await activateExtension();
+    assert.equal(await api.createProfile({ root: "proposed" }), undefined);
+  });
+
   test("shows a notice instead of the page editor", async () => {
     const api = await activateExtension();
     const folder = vscode.workspace.workspaceFolders?.[0];
