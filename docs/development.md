@@ -400,6 +400,10 @@ git ls-remote https://github.com/actions/checkout 'refs/tags/v7*'
 ## Troubleshooting
 
 - **`node: command not found`:** Load nvm (`source ~/.nvm/nvm.sh`) or open a new terminal.
+- **`npm: command not found` when starting with `F5`, although `npm` works in the terminal:** VS Code
+  was started before Node.js was installed. Close VS Code completely and open it again. With
+  Remote-SSH, run **Remote-SSH: Kill VS Code Server on Host…** and connect again; reloading the window
+  is not enough.
 - **`error while loading shared libraries: libnspr4.so` during `test:integration`:** Install the
   system libraries listed above.
 - **Integration test cannot open a display:** Install `xvfb` and run through `xvfb-run -a`.
