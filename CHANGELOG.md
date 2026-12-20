@@ -7,6 +7,12 @@ the check engine, the CLI, and the GitHub Action. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Lorequill: Create Profile** in the command palette, also offered in the Pages view of a folder
+  without a profile, asks for the directory with the pages and creates a minimal
+  `.lorequill/config.yaml`. An existing profile is never overwritten.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

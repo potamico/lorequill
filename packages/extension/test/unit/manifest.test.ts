@@ -139,6 +139,13 @@ describe("Pages view", () => {
     }
   });
 
+  it("offers Create Profile in every trusted workspace with a folder", () => {
+    const entry = manifest.contributes.menus.commandPalette?.find(
+      ({ command }) => command === "lorequill.createProfile",
+    );
+    expect(entry?.when).toBe("workspaceFolderCount != 0 && isWorkspaceTrusted");
+  });
+
   it("has a Lorequill view container in the activity bar with a packaged icon", () => {
     const [container] = manifest.contributes.viewsContainers?.activitybar ?? [];
     expect(container?.id).toBe("lorequill");

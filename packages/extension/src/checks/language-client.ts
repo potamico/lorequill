@@ -6,6 +6,8 @@ import {
 } from "@lorequill/server/protocol";
 import * as vscode from "vscode";
 import {
+  DidChangeWatchedFilesNotification,
+  FileChangeType,
   LanguageClient,
   TransportKind,
   type LanguageClientOptions,
@@ -134,6 +136,16 @@ export class LanguageServerController {
   async checkPages(): Promise<CheckPagesResult | undefined> {
     const client = await this.ensure();
     return client ? checkPages(client) : undefined;
+  }
+
+  /** Tells a running server about a file that Lorequill created, without the file watcher. */
+  fileCreated(uri: vscode.Uri): void {
+    const client = this.client;
+    if (client?.isRunning()) {
+      void client.sendNotification(DidChangeWatchedFilesNotification.type, {
+        changes: [{ uri: client.code2ProtocolConverter.asUri(uri), type: FileChangeType.Created }],
+      });
+    }
   }
 
   async stop(): Promise<void> {

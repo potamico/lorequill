@@ -19,6 +19,7 @@ suite("Extension activation", () => {
       "lorequill.filterPages",
       "lorequill.clearPageFilter",
       "lorequill.openProfile",
+      "lorequill.createProfile",
     ]) {
       assert.ok(commands.includes(command), `${command} is registered`);
     }

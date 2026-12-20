@@ -40,7 +40,23 @@ export const deCH: Catalog = {
 
   "action.openProfile": "Profil öffnen",
   "action.gettingStarted": "«Getting started» öffnen",
+  "action.createProfile": "Profil erstellen …",
   "action.openPage": "Seite öffnen",
+
+  "newprofile.title": "Profil erstellen",
+  "newprofile.rootPrompt":
+    "Verzeichnis mit den Markdown-Seiten, relativ zum Arbeitsbereichsordner. Ein einzelner Punkt steht für den Ordner selbst.",
+  "newprofile.chooseFolder": "Arbeitsbereichsordner für das neue Profil",
+  "newprofile.root.invalid":
+    "«{root}» ist kein relatives Verzeichnis innerhalb des Arbeitsbereichsordners.",
+  "newprofile.root.missing": "Das Verzeichnis «{root}» existiert nicht.",
+  "newprofile.root.outside": "«{root}» liegt ausserhalb des Arbeitsbereichsordners.",
+  "newprofile.exists": "{folder} hat bereits ein Profil.",
+  "newprofile.allExist": "Jeder Arbeitsbereichsordner hat bereits ein Profil.",
+  "newprofile.noFolder": "Öffne zuerst einen lokalen Ordner; das Profil wird darin erstellt.",
+  "newprofile.outside":
+    "Das Profil wurde nicht erstellt: .lorequill liegt ausserhalb des Arbeitsbereichsordners.",
+  "newprofile.failed": "Das Profil .lorequill/config.yaml konnte nicht erstellt werden.",
 
   "profile.problemAtLine": "Zeile {line}: {message}",
   "profile.problem": "{message}",

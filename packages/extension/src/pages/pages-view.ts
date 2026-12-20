@@ -14,10 +14,11 @@ import {
 } from "../core/pages/tree";
 import { MAX_SCANNED_ENTRIES } from "../core/pages/scan";
 import type { FolderModel, FolderRegistry } from "../folders/folder-registry";
+import { CREATE_PROFILE_COMMAND } from "./create-profile-command";
 
 export const PAGES_VIEW_ID = "lorequill.pages";
 export const OPEN_PROFILE_COMMAND = "lorequill.openProfile";
-/** Where a folder without a profile learns how to create one. */
+/** Explains the profile to a folder without one. */
 const GETTING_STARTED_URL = "https://lorequill.potamico.org/getting-started/";
 
 /** Elements of the Pages tree. */
@@ -31,6 +32,8 @@ export type PagesElement =
       /** Explanation for a ready folder's message; selecting it opens the profile. */
       readonly detail?: string;
     }
+  /** Starts Create Profile for a folder without a profile. */
+  | { readonly kind: "create-profile"; readonly model: FolderModel }
   | { readonly kind: "directory"; readonly model: FolderModel; readonly node: DirectoryNode }
   | { readonly kind: "page"; readonly model: FolderModel; readonly node: PageNode };
 
@@ -95,6 +98,7 @@ export class PagesTreeProvider implements vscode.TreeDataProvider<PagesElement>,
       case "directory":
         return this.contentOf(element.model, element.node);
       case "message":
+      case "create-profile":
       case "page":
         return [];
     }
@@ -106,6 +110,8 @@ export class PagesTreeProvider implements vscode.TreeDataProvider<PagesElement>,
         return this.folderItem(element.model);
       case "message":
         return this.messageItem(element);
+      case "create-profile":
+        return this.createProfileItem(element.model);
       case "directory":
         return this.directoryItem(element.model, element.node);
       case "page":
@@ -118,8 +124,12 @@ export class PagesTreeProvider implements vscode.TreeDataProvider<PagesElement>,
     if (model.status.kind !== "ready") {
       const description = describeStatus(model.status, translate);
       // A folder without a profile is not broken: its Markdown files open in the editor.
-      const status = model.status.kind === "profile-missing" ? "info" : "error";
-      return [{ kind: "message", model, text: description.message, status }];
+      const missing = model.status.kind === "profile-missing";
+      const status = missing ? "info" : "error";
+      return [
+        { kind: "message", model, text: description.message, status },
+        ...(missing ? [{ kind: "create-profile", model } as const] : []),
+      ];
     }
     const view = this.viewOf(model);
     if (directory) {
@@ -233,6 +243,20 @@ export class PagesTreeProvider implements vscode.TreeDataProvider<PagesElement>,
         arguments: [model.folder.uri],
       };
     }
+    return item;
+  }
+
+  private createProfileItem(model: FolderModel): vscode.TreeItem {
+    const label = this.translate("action.createProfile");
+    const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.None);
+    item.id = this.itemId(model, "create-profile");
+    item.iconPath = new vscode.ThemeIcon("add");
+    item.contextValue = "create-profile";
+    item.command = {
+      command: CREATE_PROFILE_COMMAND,
+      title: label,
+      arguments: [model.folder.uri],
+    };
     return item;
   }
 
