@@ -21,6 +21,7 @@ the check engine, the CLI, and the GitHub Action. The format follows
 - Checks, links, anchors, and the preview recognize admonitions, collapsible blocks, and content tabs
   inside a quote (`> !!! note`), as MkDocs does. Links and headings in them are now checked.
 - `Edit` shows nested quotes with one bar per level, like the preview.
+- `Edit` indents an admonition in a list item like the item's text.
 - Aligning a table column left, center, or right shows in `Edit` at once, not only after the page is
   opened again.
 

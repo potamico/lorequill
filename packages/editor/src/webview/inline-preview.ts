@@ -38,6 +38,10 @@ function onCursorLine(state: EditorState, from: number, to: number): boolean {
   });
 }
 
+/** The indentation of a list (`.cm-lq-list` in `main.css`) and the width of a space, in `em`. */
+const LIST_INDENT_EM = 1.2;
+const SPACE_EM = 0.3;
+
 const hidden = Decoration.replace({});
 const bullet = Decoration.replace({ widget: new BulletWidget() });
 const horizontalRule = Decoration.replace({ widget: new HorizontalRuleWidget() });
@@ -55,17 +59,34 @@ const checkboxes = [false, true].map((checked) =>
 );
 
 /**
+ * Whether a block belongs to a list item directly: not through a quote or an admonition, which
+ * have their own indentation.
+ */
+function inListItem(node: SyntaxNode): boolean {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (parent.name === "Blockquote" || parent.name === "Admonition") {
+      return false;
+    }
+    if (parent.name === "ListItem") {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Decorates an admonition: a colored box over its lines (up to the last line with content), the
  * marker replaced by an icon and title outside the cursor line, and the body indentation hidden.
+ * In a list item, the box is indented like the item's text instead of by spaces inside the box.
  */
 function decorateAdmonition(
   state: EditorState,
   decorations: Range<Decoration>[],
-  from: number,
-  to: number,
-  markFrom: number,
-  markTo: number,
+  node: SyntaxNode,
+  mark: SyntaxNode,
 ): void {
+  const { from, to } = node;
+  const { from: markFrom, to: markTo } = mark;
   const header = readAdmonitionHeader(state.sliceDoc(markFrom, markTo));
   if (!header) {
     return;
@@ -76,6 +97,10 @@ function decorateAdmonition(
     last = state.doc.line(last.number - 1);
   }
   const markerIndent = markFrom - first.from;
+  const listIndent =
+    markerIndent > 0 && state.sliceDoc(first.from, markFrom).trim() === "" && inListItem(node);
+  // The list's own indentation, and the width of the spaces before the marker.
+  const indentation = `--lq-indent: ${String(LIST_INDENT_EM + markerIndent * SPACE_EM)}em`;
   for (let number = first.number; number <= last.number; number++) {
     const line = state.doc.line(number);
     const classes = ["cm-lq-adm", `cm-lq-adm-${header.family}`];
@@ -85,11 +110,20 @@ function decorateAdmonition(
     if (number === last.number) {
       classes.push("cm-lq-adm-last");
     }
-    decorations.push(Decoration.line({ class: classes.join(" ") }).range(line.from));
-    if (number > first.number && !onCursorLine(state, line.from, line.to)) {
-      const indentFrom = line.from + markerIndent;
-      const indentTo = indentFrom + 4;
-      if (indentTo <= line.to && state.sliceDoc(indentFrom, indentTo) === "    ") {
+    decorations.push(
+      Decoration.line({
+        class: classes.join(" "),
+        ...(listIndent ? { attributes: { style: indentation } } : {}),
+      }).range(line.from),
+    );
+    if (!onCursorLine(state, line.from, line.to)) {
+      const indentFrom = listIndent ? line.from : line.from + markerIndent;
+      const indentTo = line.from + markerIndent + (number === first.number ? 0 : 4);
+      if (
+        indentFrom < indentTo &&
+        indentTo <= line.to &&
+        state.sliceDoc(indentFrom, indentTo).trim() === ""
+      ) {
         decorations.push(hidden.range(indentFrom, indentTo));
       }
     }
@@ -235,7 +269,7 @@ function buildInline(view: EditorView): DecorationSet {
           const mark = node.node.getChild("AdmonitionMark");
           if (mark && !admonitions.has(node.from)) {
             admonitions.add(node.from);
-            decorateAdmonition(state, decorations, node.from, node.to, mark.from, mark.to);
+            decorateAdmonition(state, decorations, node.node, mark);
           }
           return undefined;
         }

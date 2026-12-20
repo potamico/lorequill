@@ -27,3 +27,17 @@ test("a nested quote has one bar per level", async ({ page }) => {
   expect(await padding("Third")).toBe("56px");
   expect(await padding("Outer again")).toBe("16px");
 });
+
+test("an admonition in a list item is indented like the item's text", async ({ page }) => {
+  await openEditor(
+    page,
+    "Text\n\n- A list:\n\n    !!! tip\n        In the item.\n\n!!! note\n    Outside.\n",
+  );
+  const left = async (text: string): Promise<number> =>
+    (await page.locator(".cm-lq-adm", { hasText: text }).boundingBox())?.x ?? 0;
+  const outside = await left("Outside.");
+  expect(await left("In the item.")).toBeGreaterThan(outside + 20);
+  expect(await left("Tip")).toBe(await left("In the item."));
+  // The source indentation does not indent the text inside the box a second time.
+  await expect(page.locator(".cm-lq-adm", { hasText: "In the item." })).toHaveText("In the item.");
+});

@@ -610,13 +610,14 @@ body[data-mode="view"] #editor {
   font-style: normal;
 }
 
-/* Material for MkDocs admonitions: the family color tints the box, its bar, and the title. */
+/* Material for MkDocs admonitions: the family color tints the box, its bar, and the title. In a list
+   item, `--lq-indent` moves the box below the item's text. */
 .cm-editor.cm-lq-preview .cm-lq-adm {
   border-left: 4px solid var(--lq-adm);
   background-color: color-mix(in srgb, var(--lq-adm) 8%, transparent);
   padding-left: 16px;
   padding-right: 12px;
-  margin-left: var(--lq-gutter);
+  margin-left: calc(var(--lq-gutter) + var(--lq-indent, 0em));
   margin-right: var(--lq-gutter);
 }
 
