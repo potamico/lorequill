@@ -700,6 +700,6 @@
     "@lorequill/markdown": "0.4.0",
     "@lorequill/profile": "0.4.0",
     "@lorequill/server": "0.4.0",
-    "vscode-languageclient": "11.0.0"
+    "vscode-languageclient": "12.0.0"
   }
 }
