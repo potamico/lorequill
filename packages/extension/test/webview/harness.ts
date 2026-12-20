@@ -19,7 +19,7 @@ export const labels = Object.fromEntries(
   EDITOR_LABEL_KEYS.map((key) => [key, en[`editor.label.${key}`]]),
 ) as Record<(typeof EDITOR_LABEL_KEYS)[number], string>;
 
-const page = (text: string): string => `<!DOCTYPE html>
+const page = (text: string, state: unknown): string => `<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
 <meta name="lorequill-nonce" content="">
 <link rel="stylesheet" href="${origin}/main.css">
@@ -34,7 +34,7 @@ const page = (text: string): string => `<!DOCTYPE html>
 <div id="toolbar"></div><div id="editor"></div>
 <script>
 (() => {
-  const host = { text: ${JSON.stringify(text)}, version: 1, requests: [] };
+  const host = { text: ${JSON.stringify(text)}, version: 1, requests: [], messages: [], state: ${JSON.stringify(state ?? null)} };
   window.lqHost = host;
   const send = (message) => setTimeout(() => window.postMessage(message, "*"), 0);
   const offset = (text, position) => {
@@ -55,9 +55,10 @@ const page = (text: string): string => `<!DOCTYPE html>
     send({ type: "update", version: host.version, changes: [change] });
   };
   window.acquireVsCodeApi = () => ({
-    getState: () => undefined,
-    setState: () => {},
+    getState: () => host.state ?? undefined,
+    setState: (state) => { host.state = state; },
     postMessage: (message) => {
+      host.messages.push(message);
       if (message.type === "ready") {
         send({
           type: "init", version: host.version, text: host.text, labels: ${JSON.stringify(labels)},
@@ -86,12 +87,15 @@ const page = (text: string): string => `<!DOCTYPE html>
 <script src="${origin}/main.js"></script>
 </body></html>`;
 
-/** Opens the editor with `text` and waits until it shows it. */
-export async function openEditor(target: Page, text: string): Promise<void> {
+/**
+ * Opens the editor with `text` and waits until it shows it. `state` is the webview state that VS
+ * Code kept from an earlier session.
+ */
+export async function openEditor(target: Page, text: string, state?: unknown): Promise<void> {
   await target.route(`${origin}/**`, async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/") {
-      await route.fulfill({ contentType: "text/html", body: page(text) });
+      await route.fulfill({ contentType: "text/html", body: page(text, state) });
       return;
     }
     const file = resolve(dist, path.slice(1));
@@ -107,7 +111,9 @@ export async function openEditor(target: Page, text: string): Promise<void> {
     await route.fulfill({ contentType: type, body: readFileSync(file) });
   });
   await target.goto(`${origin}/`);
-  await target.locator(".cm-content").waitFor();
+  // The mode is set once the document has arrived; in `Preview`, the text itself is hidden.
+  await target.locator("body[data-mode]").waitFor();
+  await target.locator(".cm-content").waitFor({ state: "attached" });
 }
 
 /**
@@ -117,10 +123,31 @@ export async function openEditor(target: Page, text: string): Promise<void> {
 interface PageGlobals {
   readonly lqHost: {
     readonly text: string;
+    readonly messages: readonly EditorMessage[];
+    readonly state: unknown;
     replace(from: number, to: number, text: string): void;
   };
   readonly navigator: { readonly clipboard: { writeText(text: string): Promise<void> } };
   postMessage(message: unknown, targetOrigin: string): void;
+}
+
+/** A message of the editor to its host. */
+export interface EditorMessage {
+  readonly type: string;
+  readonly [field: string]: unknown;
+}
+
+/** The messages the editor has sent, oldest first; only those of `type` if it is given. */
+export async function sentMessages(target: Page, type?: string): Promise<EditorMessage[]> {
+  const messages = await target.evaluate(() => [
+    ...(globalThis as unknown as PageGlobals).lqHost.messages,
+  ]);
+  return type === undefined ? messages : messages.filter((message) => message.type === type);
+}
+
+/** The webview state as VS Code would keep it. */
+export async function savedState(target: Page): Promise<unknown> {
+  return target.evaluate(() => (globalThis as unknown as PageGlobals).lqHost.state);
 }
 
 /** The document as the host has it: what VS Code would save. */
