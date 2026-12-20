@@ -41,7 +41,7 @@
   },
   "overrides": {
     "vscode-languageclient": {
-      "minimatch": "11.0.3"
+      "minimatch": "11.0.10"
     }
   },
   "allowScripts": {
