@@ -8,6 +8,7 @@ import type { Translate } from "./core/i18n";
 import type { FolderRegistry } from "./folders/folder-registry";
 import type { GitAdapter, GitProbe } from "./git/git-adapter";
 import type { LinkService } from "./editor/link-service";
+import { createProfile, type CreateProfilePrompts } from "./pages/create-profile-command";
 import { createPage, type NewPagePrompts } from "./pages/new-page-command";
 import type { OutlineTreeProvider } from "./editor/outline-view";
 import type { EditorSessionProbe, PageEditorProvider } from "./editor/page-editor";
@@ -52,6 +53,13 @@ export interface NewPageAnswers {
   readonly title?: string;
   readonly fileName?: string;
   readonly collection?: string;
+}
+
+/** Scripted answers for `Create Profile`; a missing answer cancels at its prompt. */
+export interface CreateProfileAnswers {
+  readonly folder?: string;
+  /** `proposed` accepts the proposed content root. */
+  readonly root?: string;
 }
 
 /**
@@ -101,6 +109,8 @@ export interface LorequillInternalApi {
     directory: string,
     answers: NewPageAnswers,
   ) => Promise<vscode.Uri | undefined>;
+  /** Runs `Create Profile` from the command palette with the given answers. */
+  readonly createProfile: (answers: CreateProfileAnswers) => Promise<vscode.Uri | undefined>;
 }
 
 /** The parts of the running extension that the internal API exposes. */
@@ -119,6 +129,7 @@ export interface TestApiDependencies {
   readonly reviewStore: ReviewStore;
   readonly reviewStatus: ReviewStatusBar;
   readonly translate: Translate;
+  readonly profileCreated: (profile: vscode.Uri) => void;
   readonly languageServerRunning: () => boolean;
   readonly checkPages: () => Promise<CheckPagesResult | undefined>;
 }
@@ -170,6 +181,14 @@ function newPagePrompts(answers: NewPageAnswers): NewPagePrompts {
   };
 }
 
+function createProfilePrompts(answers: CreateProfileAnswers): CreateProfilePrompts {
+  return {
+    chooseFolder: (folders) => Promise.resolve(folders.find(({ name }) => name === answers.folder)),
+    askContentRoot: (proposed) =>
+      Promise.resolve(answers.root === "proposed" ? proposed : answers.root),
+  };
+}
+
 export function createTestApi(deps: TestApiDependencies): LorequillInternalApi {
   const { registry, commits, submissions, reviewStore, reviewStatus } = deps;
   return {
@@ -211,5 +230,7 @@ export function createTestApi(deps: TestApiDependencies): LorequillInternalApi {
         newPagePrompts(answers),
       );
     },
+    createProfile: (answers) =>
+      createProfile(deps.translate, deps.profileCreated, undefined, createProfilePrompts(answers)),
   };
 }

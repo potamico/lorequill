@@ -64,7 +64,11 @@ export function activate(context: vscode.ExtensionContext): LorequillInternalApi
 
   const server = new LanguageServerController(context, channel, translate, logger);
   languageServer = server;
-  const pages = registerPages(subscriptions, registry, translate);
+  const profileCreated = (profile: vscode.Uri): void => {
+    registry.refresh();
+    server.fileCreated(profile);
+  };
+  const pages = registerPages(subscriptions, registry, translate, profileCreated);
   const editor = registerEditor(subscriptions, context.extensionUri, registry, translate);
   const properties = new PropertiesViewProvider(context.extensionUri, registry, translate);
   const review = registerReview(subscriptions, {
@@ -139,6 +143,7 @@ export function activate(context: vscode.ExtensionContext): LorequillInternalApi
     reviewStore: review.store,
     reviewStatus: review.statusBar,
     translate,
+    profileCreated,
     languageServerRunning: () => server.running(),
     checkPages: () => server.checkPages(),
   });

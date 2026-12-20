@@ -126,6 +126,10 @@ export interface InternalApi {
     directory: string,
     answers: { title?: string; fileName?: string; collection?: string },
   ) => Promise<vscode.Uri | undefined>;
+  readonly createProfile: (answers: {
+    folder?: string;
+    root?: string;
+  }) => Promise<vscode.Uri | undefined>;
   readonly checkPages: () => Promise<
     | {
         readonly folders: readonly {

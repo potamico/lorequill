@@ -11,8 +11,13 @@ view, the checks, and review.
 
 ## 1. Add a profile
 
-Lorequill becomes active in a folder that contains `.lorequill/config.yaml`. A minimal profile for
-an MkDocs site with its pages in `docs/`:
+Lorequill becomes active in a folder that contains `.lorequill/config.yaml`. To create it, run
+**Lorequill: Create Profile** from the command palette and confirm the directory with your pages.
+The new profile opens in the editor and checks relative links; an existing profile is never
+overwritten.
+
+You can also write the file by hand or extend it. An example for an MkDocs site with its pages in
+`docs/`:
 
 ```yaml
 version: 1

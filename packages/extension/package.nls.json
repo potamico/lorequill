@@ -4,6 +4,7 @@
   "lorequill.command.filterPages": "Filter Pages...",
   "lorequill.command.clearPageFilter": "Clear Page Filter",
   "lorequill.command.openProfile": "Open Profile",
+  "lorequill.command.createProfile": "Create Profile",
   "lorequill.view.pages": "Pages",
   "lorequill.viewsWelcome.untrusted": "This workspace is not trusted, so Lorequill does not read any files from it.\n[Manage Workspace Trust](command:workbench.trust.manage)",
   "lorequill.viewContainer.title": "Lorequill",

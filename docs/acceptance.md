@@ -101,6 +101,7 @@ a disposable GitHub repository (AT 41).
 | 62  | `extension/i:multi-root/multi-root.test.ts` (display language); `extension/i:editor/page-editor.test.ts` (toolbar labels); `extension/u:i18n.test.ts`                                                                                                                                   |
 | 63  | `extension/i:editor/page-editor.test.ts` (option, not default; switching editors); `extension/i:trusted/pages-tree.test.ts` (opens in the Lorequill editor)                                                                                                                             |
 | 64  | `extension/i:plain/plain-editing.test.ts` (activation, context, Pages message, links, Properties, profile added and removed); `extension/w:toolbar.spec.ts` (toolbar); `extension/u:manifest.test.ts` (menus and context keys)                                                          |
+| 65  | `extension/u:create-profile.test.ts`; `extension/i:plain/plain-editing.test.ts`, `extension/i:multi-root/multi-root.test.ts`, `extension/i:untrusted/untrusted.test.ts` (Create Profile)                                                                                                |
 
 ## Security review
 

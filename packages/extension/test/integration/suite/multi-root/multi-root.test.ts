@@ -10,6 +10,7 @@ import {
   waitFor,
   type InternalApi,
   type TreeSnapshot,
+  waitForAsync,
   waitForChange,
 } from "../support";
 
@@ -65,8 +66,9 @@ suite("Multi-root workspace with independent profiles", () => {
 
   test("reports a folder without a profile and does not list its files", () => {
     const delta = findNode(api.pagesTree(), "delta");
-    assert.equal(delta?.children.length, 1);
+    assert.equal(delta?.children.length, 2);
     assert.match(delta.children[0]?.label ?? "", /No profile found/);
+    assert.equal(delta.children[1]?.command, "lorequill.createProfile");
     assert.equal(findNode(api.pagesTree(), "Four"), undefined);
   });
 
@@ -103,5 +105,27 @@ suite("Multi-root workspace with independent profiles", () => {
       (lines) => lines.length === 1 && lines[0] === "Three [three.md]",
     );
     assert.equal(JSON.stringify(findNode(api.pagesTree(), "alpha")), alphaBefore);
+  });
+
+  test("creates a profile only in a folder without one", async () => {
+    assert.equal(
+      await api.createProfile({ folder: "alpha", root: "proposed" }),
+      undefined,
+      "folders with a profile are not offered",
+    );
+    // The command itself reports the new profile: no wait for VS Code's file watcher.
+    const uri = await api.createProfile({ folder: "delta", root: "proposed" });
+    assert.equal(uri?.fsPath, path.join(folderPath("delta"), ".lorequill", "config.yaml"));
+    await waitFor(
+      "delta to show its pages",
+      () => outline(findNode(api.pagesTree(), "delta")?.children ?? []),
+      (lines) => lines.length === 1 && lines[0] === "Four [four.md]",
+    );
+    await waitForAsync(
+      "the language server to check delta",
+      async () =>
+        (await api.checkPages())?.folders.find(({ folderUri }) => folderUri.endsWith("/delta")),
+      (folder) => folder?.status === "passed" && folder.pagesChecked === 1,
+    );
   });
 });

@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import type { DisposableLike } from "../core/disposable";
 import type { Translate } from "../core/i18n";
 import type { FolderRegistry } from "../folders/folder-registry";
+import { CREATE_PROFILE_COMMAND, createProfile } from "./create-profile-command";
 import { createPage, NEW_PAGE_COMMAND } from "./new-page-command";
 import { OPEN_PROFILE_COMMAND, PAGES_VIEW_ID, PagesTreeProvider } from "./pages-view";
 
@@ -20,6 +21,7 @@ export function registerPages(
   subscriptions: DisposableLike[],
   registry: FolderRegistry,
   translate: Translate,
+  profileCreated: (profile: vscode.Uri) => void,
 ): PagesFeature {
   const provider = new PagesTreeProvider(registry, translate);
   const view = vscode.window.createTreeView(PAGES_VIEW_ID, {
@@ -63,6 +65,9 @@ export function registerPages(
     }),
     vscode.commands.registerCommand(OPEN_PROFILE_COMMAND, (folderUri: unknown, line: unknown) =>
       openProfile(registry, translate, folderUri, line),
+    ),
+    vscode.commands.registerCommand(CREATE_PROFILE_COMMAND, (folderUri: unknown) =>
+      createProfile(translate, profileCreated, folderUri),
     ),
     vscode.commands.registerCommand(NEW_PAGE_COMMAND, (element: unknown) =>
       createPage(registry, translate, element),

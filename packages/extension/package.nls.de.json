@@ -4,6 +4,7 @@
   "lorequill.command.filterPages": "Seiten filtern ...",
   "lorequill.command.clearPageFilter": "Seitenfilter zurücksetzen",
   "lorequill.command.openProfile": "Profil öffnen",
+  "lorequill.command.createProfile": "Profil erstellen",
   "lorequill.view.pages": "Seiten",
   "lorequill.viewsWelcome.untrusted": "Diesem Arbeitsbereich wird nicht vertraut, deshalb liest Lorequill keine Dateien daraus.\n[Vertrauen für Arbeitsbereich verwalten](command:workbench.trust.manage)",
   "lorequill.viewContainer.title": "Lorequill",
