@@ -27,10 +27,7 @@ updates:
       runtime-minor-and-patch:
         dependency-type: production
         update-types: [minor, patch]
-      # Separate, so that a problem with a development tool does not hold up a runtime fix.
-      security-runtime:
-        applies-to: security-updates
-        dependency-type: production
+      # Security updates of runtime dependencies stay separate, so that nothing holds them up.
       security-development:
         applies-to: security-updates
         dependency-type: development
@@ -58,9 +55,6 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
-      github-actions-security:
-        applies-to: security-updates
-        patterns: ["*"]
 
   # Python packages of the documentation site and of the MkDocs example.
   - package-ecosystem: pip
@@ -74,7 +68,4 @@ updates:
       prefix: "chore(docs)"
     groups:
       python:
-        patterns: ["*"]
-      python-security:
-        applies-to: security-updates
         patterns: ["*"]
