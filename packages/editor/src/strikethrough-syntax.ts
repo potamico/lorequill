@@ -8,8 +8,8 @@ import type { MarkdownConfig } from "@lezer/markdown";
  *
  * The span becomes the same `Strikethrough` and `StrikethroughMark` nodes as a double-tilde span,
  * so highlighting and the live preview treat both alike. A separate delimiter type keeps the
- * lengths apart: `~a~~` is not a strikethrough, as in GFM. Runs of three or more tildes are left
- * alone. The flanking rules are those of the double-tilde parser and of micromark.
+ * lengths apart: `~a~~` is not a strikethrough, as in GFM. Runs of three or more tildes are text;
+ * the GFM extension would pair two tildes of such a run. The flanking rules are those of the double-tilde parser and of micromark.
  */
 
 const TILDE = 126;
@@ -19,6 +19,17 @@ const SPACE = /\s|^$/;
 
 export const singleTildeStrikethrough: MarkdownConfig = {
   parseInline: [
+    {
+      name: "LongTildeRun",
+      parse(cx, next, pos) {
+        let end = pos;
+        while (end < cx.end && cx.char(end) === TILDE) {
+          end++;
+        }
+        return next === TILDE && end - pos > 2 ? end : -1;
+      },
+      before: "Strikethrough",
+    },
     {
       name: "SingleTildeStrikethrough",
       parse(cx, next, pos) {

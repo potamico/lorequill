@@ -17,9 +17,6 @@ const REASONS = {
     "An unindented line after the body continues the paragraph, as in quotes (admonition-syntax.ts).",
   quotedAdmonition: "The container scan of the checks does not look inside quotes.",
   bareHost: "Lezer links bare addresses only with a dot in the host name.",
-  longTildeRun: "Lezer pairs two tildes of a longer run; GFM allows one or two.",
-  frontMatterFence:
-    "Lezer reads the front matter as Markdown, so a code fence in a YAML text stays open after it.",
 } as const;
 
 interface KnownDifference {
@@ -138,7 +135,13 @@ const CORPUS: Readonly<Record<string, readonly string[]>> = {
     "!!! note\n# h",
     "!!! note\n\tx *y*\n",
   ],
-  "front matter": ["---\na: '*b*'\nc:\n  - '[x](y)'\n---\n# T\n", "---\n- a\n---\npara\n*b*"],
+  "front matter": [
+    "---\na: '*b*'\nc:\n  - '[x](y)'\n---\n# T\n",
+    "---\n- a\n---\npara\n*b*",
+    "---\na: |\n  ```\n---\n# T\n",
+    "---\na: <!--\n---\n# T",
+    "---\n# not closed\n\n*b*",
+  ],
 };
 
 /** Minimal examples of every accepted difference. */
@@ -164,16 +167,6 @@ const KNOWN_IN_CORPUS: readonly (KnownDifference & { readonly text: string })[] 
     reason: "bareHost",
     text: "http://localhost:3000",
     differences: ["preview: link http://localhost:3000"],
-  },
-  {
-    reason: "longTildeRun",
-    text: "a ~~~b~~~",
-    differences: ["editor: strikethrough ~~b~~~"],
-  },
-  {
-    reason: "frontMatterFence",
-    text: "---\na: |\n  ```\n---\n# T\n",
-    differences: ["editor: fenced code ``` …", "preview: heading 1 # T"],
   },
 ];
 

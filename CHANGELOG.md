@@ -7,6 +7,12 @@ the check engine, the CLI, and the GitHub Action. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A code fence or other Markdown syntax in the front matter no longer changes how the Lorequill
+  editor shows the page below it.
+- The Lorequill editor no longer strikes through text between three or more tildes, like the preview.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

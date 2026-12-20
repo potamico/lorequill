@@ -1,5 +1,4 @@
 import { IterMode } from "@lezer/common";
-import { findFrontMatter } from "@lorequill/markdown/front-matter";
 import { parseMarkdown } from "@lorequill/markdown/parse";
 import type { Nodes } from "mdast";
 import { editorMarkdown } from "../../src/editor-markdown";
@@ -93,18 +92,14 @@ function previewConstructs(text: string): Construct[] {
  * The constructs on which the two parsers disagree, as `editor: <kind> <source>` or
  * `preview: <kind> <source>` for the side that sees them, with the first line of the source. Only kind and source range count, not
  * the shape of the trees. Surrounding white space is not part of a range, because the parsers
- * attribute blank lines and indentation differently. The front matter is left out: the editor
- * hides it, and the preview does not parse it. Line endings are LF, as in the editor's document.
+ * attribute blank lines and indentation differently. Line
+ * endings are LF, as in the editor's document.
  */
 export function parserDifferences(original: string): string[] {
   const text = original.replaceAll("\r\n", "\n");
-  const bodyStart = findFrontMatter(text)?.end ?? 0;
   const describe = (constructs: readonly Construct[]): Map<string, string> => {
     const result = new Map<string, string>();
     for (const { kind, from, to } of constructs) {
-      if (to <= bodyStart) {
-        continue;
-      }
       const source = text.slice(from, to);
       const start = from + source.length - source.trimStart().length;
       const end = from + source.trimEnd().length;

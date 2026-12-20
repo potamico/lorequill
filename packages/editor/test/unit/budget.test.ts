@@ -1,10 +1,8 @@
-import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { parseMarkdown } from "@lorequill/markdown/parse";
 import { describe, expect, it } from "vitest";
-import { admonitionSyntax } from "../../src/admonition-syntax";
-import { codeLanguages } from "../../src/code-languages";
+import { editorMarkdown } from "../../src/editor-markdown";
 import { renderPreview } from "../../src/render";
 import { findTables } from "../../src/table-grid";
 import { largePage } from "../fixtures/large-page";
@@ -42,11 +40,7 @@ describe("editing budget for a 1 MiB page", () => {
   it("parses the page in the editor and updates it after an edit", () => {
     const state = EditorState.create({
       doc: text,
-      extensions: markdown({
-        base: markdownLanguage,
-        extensions: [admonitionSyntax],
-        codeLanguages: codeLanguages(),
-      }),
+      extensions: editorMarkdown(),
     });
     const full = timed(() => ensureSyntaxTree(state, state.doc.length, 60_000));
     expect(full.result).not.toBeNull();
