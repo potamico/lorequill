@@ -1,5 +1,8 @@
 version: 2
 
+# Groups keep the number of pull requests and CI runs low. A group covers version updates only
+# unless it says `applies-to: security-updates`; security updates arrive at once, not weekly.
+
 updates:
   # npm workspaces: one lockfile in the repository root covers all packages.
   - package-ecosystem: npm
@@ -24,6 +27,13 @@ updates:
       runtime-minor-and-patch:
         dependency-type: production
         update-types: [minor, patch]
+      # Separate, so that a problem with a development tool does not hold up a runtime fix.
+      security-runtime:
+        applies-to: security-updates
+        dependency-type: production
+      security-development:
+        applies-to: security-updates
+        dependency-type: development
     ignore:
       # typescript-eslint supports TypeScript below 6.1 only (see docs/development.md).
       - dependency-name: typescript
@@ -49,6 +59,9 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Python packages of the documentation site and of the MkDocs example.
   - package-ecosystem: pip
@@ -63,4 +76,7 @@ updates:
       prefix: "chore(docs)"
     groups:
       python:
+        patterns: ["*"]
+      python-security:
+        applies-to: security-updates
         patterns: ["*"]
