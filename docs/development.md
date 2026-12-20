@@ -11,6 +11,12 @@ checks, and launch the extension in an Extension Development Host.
 | npm     | Bundled with Node.js                  | Workspaces are used; no other package manager           |
 | Git     | Any recent version                    | Needed for the repository and, later, for the extension |
 | VS Code | 1.110 or newer                        | Needed to run the Extension Development Host            |
+| Python  | 3 with `venv`                         | Optional, see below                                     |
+
+Python is not needed to build Lorequill or to run its tests. It is needed to preview the
+[documentation site](#documentation-site), to regenerate the anchor fixtures, and to
+[compare the parser with Python-Markdown](#comparing-with-python-markdown). On Ubuntu or Debian, the
+module `venv` is a package of its own: `sudo apt install python3-venv`.
 
 ### Installing Node.js with nvm (Linux, macOS, WSL)
 
@@ -121,6 +127,7 @@ Run these from the repository root.
 | `npm run format:check`     | Check formatting with Prettier                                                   |
 | `npm run format`           | Apply Prettier formatting                                                        |
 | `npm run test:unit`        | Run Vitest unit and fixture tests                                                |
+| `npm run test:coverage`    | Run the unit tests and report which code they reach, per directory               |
 | `npm run test:integration` | Build, then run VS Code extension-host tests with `@vscode/test-electron`        |
 | `npm run test:webview`     | Run the editor webview tests in Chromium with Playwright (after `npm run build`) |
 | `npm test`                 | Run unit tests, then integration tests                                           |
@@ -209,6 +216,14 @@ cairosvg packages/extension/resources/icon.svg --output-width 256 --output-heigh
 ## Testing layout
 
 - **Unit and fixture tests:** Vitest, in `packages/<name>/test/unit/`. These must not import `vscode`.
+  `npm run test:coverage` measures them with V8 coverage, prints a table per source directory, and
+  writes a browsable report to `coverage/`. There is no threshold and no CI gate. The time budget tests are left
+  out, because the measurement slows them down. Only unit tests
+  count: code that integration, webview, or child-process tests cover (the VS Code adapters, the
+  webview, `cli.ts`, `server.ts`) shows as uncovered, although it is tested.
+  `packages/editor/test/unit/parser-parity.test.ts` compares the editor's Markdown parser with the
+  one of the checks and the preview (decision D39). When it fails after a change or an update, adapt
+  the editor's side, or list the difference there with its reason.
 - **Integration tests:** Mocha inside the VS Code extension host, in
   `packages/extension/test/integration/`. They are compiled to `packages/extension/out/` by
   `tsc -p tsconfig.test.json` and started by `test/integration/runTest.ts`.
@@ -242,6 +257,22 @@ cairosvg packages/extension/resources/icon.svg --output-width 256 --output-heigh
   The repository needs at least one commit on its default branch. Behind an HTTP proxy, also set
   `NODE_USE_ENV_PROXY=1` (Node 24 or later), so that Node's `fetch` uses `HTTPS_PROXY` as Git
   does.
+
+### Comparing with Python-Markdown
+
+MkDocs renders pages with Python-Markdown, so `packages/markdown` has to recognize the same
+containers. Before you change that, check what the real libraries do, in the versions pinned for the
+anchor fixtures:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r packages/markdown/scripts/anchors/requirements.txt
+printf '> ??? note\n>     Text\n' |
+  .venv/bin/python -m markdown -x admonition -x pymdownx.details -x pymdownx.superfences -x pymdownx.tabbed
+```
+
+Without `venv`, `sudo apt install python3-markdown python3-pymdownx` is enough on Ubuntu or Debian;
+the versions are then those of the distribution, and the command is `python3 -m markdown`.
 
 ## Documentation site
 

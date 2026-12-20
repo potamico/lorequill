@@ -5,6 +5,7 @@ import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 import { findContainers, type ContainerBlock, type ContainerKind } from "./containers";
 import { findFrontMatter } from "./front-matter";
+import { readLine } from "./lines";
 
 /** A Material for MkDocs container block (admonition, collapsible block, or content tab). */
 export interface Container extends Parent {
@@ -72,11 +73,16 @@ function parseWithContainers(text: string): Root {
   const pieces: string[] = [];
   let copied = 0;
   for (const container of containers) {
-    pieces.push(
-      text.slice(copied, container.start),
-      blank(text.slice(container.start, container.end)),
-    );
-    copied = container.end;
+    // Line by line, because the `>` marks before the lines of a quoted container must stay.
+    const header = { start: container.start, end: headerEnd(text, container) };
+    const body = container.body.map(({ lineStart, removed, content }) => ({
+      start: lineStart + removed,
+      end: lineStart + removed + content.length,
+    }));
+    for (const { start, end } of [header, ...body]) {
+      pieces.push(text.slice(copied, start), blank(text.slice(start, end)));
+      copied = end;
+    }
   }
   pieces.push(text.slice(copied));
   const main = pieces.join("");
@@ -89,6 +95,11 @@ function parseWithContainers(text: string): Root {
     insertNode(root, containerNode(container, lineStarts), container.indent);
   }
   return root;
+}
+
+/** Offset after the marker line of a container, excluding its line ending. */
+function headerEnd(text: string, container: ContainerBlock): number {
+  return container.start + readLine(text.slice(container.start, container.end), 0).content.length;
 }
 
 function containerNode(block: ContainerBlock, lineStarts: readonly number[]): Container {
@@ -153,6 +164,19 @@ function insertNode(parent: Parent, node: Container, indent: number): void {
     enclosing.type !== "container" &&
     (enclosing.position?.end.offset ?? 0) >= end
   ) {
+    insertNode(enclosing, node, indent);
+    return;
+  }
+  if (enclosing?.type === "blockquote" && (enclosing.position?.end.offset ?? 0) >= start) {
+    // The last lines of the container have no `>`, so blanking them has cut the quote short.
+    if (enclosing.position && node.position) {
+      enclosing.position.end = { ...node.position.end };
+    }
+    insertNode(enclosing, node, indent);
+    return;
+  }
+  // In a quote, the blanked lines keep their `>` and extend the list, but not its last item.
+  if (enclosing?.type === "listItem" && indent > 0) {
     insertNode(enclosing, node, indent);
     return;
   }

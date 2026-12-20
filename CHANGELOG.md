@@ -13,6 +13,14 @@ the check engine, the CLI, and the GitHub Action. The format follows
   without a profile, asks for the directory with the pages and creates a minimal
   `.lorequill/config.yaml`. An existing profile is never overwritten.
 
+### Fixed
+
+- A code fence or other Markdown syntax in the front matter no longer changes how the Lorequill
+  editor shows the page below it.
+- The Lorequill editor no longer strikes through text between three or more tildes, like the preview.
+- Checks, links, anchors, and the preview recognize admonitions, collapsible blocks, and content tabs
+  inside a quote (`> !!! note`), as MkDocs does. Links and headings in them are now checked.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

@@ -46,6 +46,7 @@ describe("single-tilde strikethrough", () => {
 
   it("leaves runs of three tildes and tildes between spaces alone", () => {
     expect(struck("~~~a~~~")).toEqual([]);
+    expect(struck("x ~~~a~~~ ~~~~b~~ ~~c~~")).toEqual(["~~c~~"]);
     expect(struck("a ~ b ~ c")).toEqual([]);
     expect(struck("~ a~")).toEqual([]);
   });

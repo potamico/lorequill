@@ -1,3 +1,4 @@
+import type { Nodes } from "mdast";
 import { describe, expect, it } from "vitest";
 import { extractHeadings, extractLinks, parseMarkdown, type MarkdownLink } from "../../src";
 
@@ -166,6 +167,128 @@ describe("Material for MkDocs containers", () => {
       marker: "???+",
       containerType: "warning",
       title: "Achtung",
+    });
+  });
+
+  describe("in quotes", () => {
+    /** The tree as nested type names, with the source text of every link. */
+    function outline(markdown: string): string {
+      const describeNode = (node: Nodes): string => {
+        if (node.type === "link") {
+          return markdown.slice(node.position?.start.offset, node.position?.end.offset);
+        }
+        const children = "children" in node ? node.children.map(describeNode) : [];
+        return children.length === 0 ? node.type : `${node.type}(${children.join(" ")})`;
+      };
+      return parseMarkdown(markdown).root.children.map(describeNode).join(" ");
+    }
+
+    const LINK = "[a](a.md)";
+
+    it.each([
+      ["body", `> !!! note\n>     ${LINK}\n`, `blockquote(container(paragraph(${LINK})))`],
+      [
+        "body after a blank line",
+        `> !!! note\n>\n>     ${LINK}\n`,
+        `blockquote(container(paragraph(${LINK})))`,
+      ],
+      [
+        "text around it",
+        `> x\n>\n> !!! note\n>     ${LINK}\n>\n> y\n\nz\n`,
+        `blockquote(paragraph(text) container(paragraph(${LINK})) paragraph(text)) paragraph(text)`,
+      ],
+      [
+        "no space after the mark",
+        `>!!! note\n>     ${LINK}`,
+        `blockquote(container(paragraph(${LINK})))`,
+      ],
+      ["CRLF", `> !!! note\r\n>\r\n>     ${LINK}\r\n`, `blockquote(container(paragraph(${LINK})))`],
+      ["content tab", `> === "A"\n>     ${LINK}\n`, `blockquote(container(paragraph(${LINK})))`],
+      [
+        "nested containers",
+        `> !!! note\n>     ??? tip\n>\n>         ${LINK}\n`,
+        `blockquote(container(container(paragraph(${LINK}))))`,
+      ],
+      [
+        "two containers",
+        `> !!! note\n>     ${LINK}\n>\n> !!! tip\n>     ${LINK}\n`,
+        `blockquote(container(paragraph(${LINK})) container(paragraph(${LINK})))`,
+      ],
+      [
+        "nested quotes",
+        `> > !!! note\n> >\n> >     ${LINK}\n`,
+        `blockquote(blockquote(container(paragraph(${LINK}))))`,
+      ],
+      [
+        "a quote in a container",
+        `!!! note\n    > !!! tip\n    >\n    >     ${LINK}\n`,
+        `container(blockquote(container(paragraph(${LINK}))))`,
+      ],
+      [
+        "a quote in a list item",
+        `- x\n\n    > !!! note\n    >\n    >     ${LINK}\n`,
+        `list(listItem(paragraph(text) blockquote(container(paragraph(${LINK})))))`,
+      ],
+      [
+        "a list in a quote",
+        `> - x\n>\n>     !!! note\n>\n>         ${LINK}\n`,
+        `blockquote(list(listItem(paragraph(text) container(paragraph(${LINK})))))`,
+      ],
+      [
+        "a fence in the quote",
+        `> \`\`\`\n> !!! note\n>     ${LINK}\n> \`\`\`\n`,
+        "blockquote(code)",
+      ],
+      ["a fence around the quote", `\`\`\`\n> !!! note\n>     ${LINK}\n\`\`\`\n`, "code"],
+      [
+        "an indented code block",
+        `x\n\n    > !!! note\n    >     ${LINK}\n`,
+        "paragraph(text) code",
+      ],
+      [
+        "an indented line without a mark",
+        `> !!! note\n>     x\n    ${LINK}\n\ny\n`,
+        `blockquote(container(paragraph(text ${LINK}))) paragraph(text)`,
+      ],
+      [
+        "an indented line without a mark in nested quotes",
+        `> > !!! note\n> >     x\n    ${LINK}\n`,
+        `blockquote(blockquote(container(paragraph(text ${LINK}))))`,
+      ],
+      [
+        "a container after a quote in a list item",
+        `- x\n\n    > y\n    !!! note\n        ${LINK}\n`,
+        `list(listItem(paragraph(text) blockquote(paragraph(text)) container(paragraph(${LINK}))))`,
+      ],
+      [
+        "a line without a mark ends the container",
+        `> !!! note\n>     x\n\n${LINK}\n`,
+        `blockquote(container(paragraph(text))) paragraph(${LINK})`,
+      ],
+    ])("%s", (_name, markdown, expected) => {
+      expect(outline(markdown)).toBe(expected);
+    });
+
+    it("reports exact positions of the container and of headings in it", () => {
+      const markdown = "Text\n\n> !!! note\n>\n>     ## Inside\n>\n> after\n";
+      const document = parseMarkdown(markdown);
+      const [, quote] = document.root.children;
+      const container = quote?.type === "blockquote" ? quote.children[0] : undefined;
+      expect(
+        markdown.slice(container?.position?.start.offset, container?.position?.end.offset),
+      ).toBe("!!! note\n>\n>     ## Inside");
+      expect(container?.position?.start).toMatchObject({ line: 3, column: 3 });
+      expect(extractHeadings(document)).toMatchObject([{ text: "Inside" }]);
+    });
+
+    it("parses very deeply nested quotes", () => {
+      const marks = "> ".repeat(5000);
+      expect(() => parseMarkdown(`${marks}!!! note\n${marks}    x\n`)).not.toThrow();
+    });
+
+    it("keeps reference links of the quote outside the container", () => {
+      const markdown = "> [x][r]\n>\n> !!! note\n>     y\n\n[r]: a.md\n";
+      expect(destinations(markdown)).toContain("a.md");
     });
   });
 });
