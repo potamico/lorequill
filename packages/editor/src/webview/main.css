@@ -568,12 +568,42 @@ body[data-mode="view"] #editor {
   width: 1em;
 }
 
+/* A nested quote has one more bar per level, 20px apart as in the preview. The border is the bar of
+   the outermost quote; the others are drawn as a background. */
 .cm-editor.cm-lq-preview .cm-lq-quote {
+  --lq-nested-quotes: 0;
   border-left: 4px solid var(--lq-quote-bar);
   background-color: var(--lq-quote-background);
-  padding-left: 16px;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 16px,
+    var(--lq-quote-bar) 16px 20px
+  );
+  background-size: calc(var(--lq-nested-quotes) * 20px) 100%;
+  background-repeat: no-repeat;
+  padding-left: calc(16px + var(--lq-nested-quotes) * 20px);
   margin-left: var(--lq-gutter);
   margin-right: var(--lq-gutter);
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-2 {
+  --lq-nested-quotes: 1;
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-3 {
+  --lq-nested-quotes: 2;
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-4 {
+  --lq-nested-quotes: 3;
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-5 {
+  --lq-nested-quotes: 4;
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-6 {
+  --lq-nested-quotes: 5;
 }
 
 .cm-editor.cm-lq-preview .cm-lq-quote * {

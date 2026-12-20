@@ -7,6 +7,7 @@ import {
   ViewPlugin,
   type ViewUpdate,
 } from "@codemirror/view";
+import type { SyntaxNode } from "@lezer/common";
 import { readAdmonitionHeader } from "../admonition-syntax";
 import {
   AdmonitionTitleWidget,
@@ -41,7 +42,10 @@ const hidden = Decoration.replace({});
 const bullet = Decoration.replace({ widget: new BulletWidget() });
 const horizontalRule = Decoration.replace({ widget: new HorizontalRuleWidget() });
 const inlineCode = Decoration.mark({ class: "cm-lq-inline-code" });
-const quoteLine = Decoration.line({ class: "cm-lq-quote" });
+/** Quote lines by nesting depth; quotes nested deeper look like the last one. */
+const quoteLines = [1, 2, 3, 4, 5, 6].map((depth) =>
+  Decoration.line({ class: depth === 1 ? "cm-lq-quote" : `cm-lq-quote-${String(depth)}` }),
+);
 const listLine = Decoration.line({ class: "cm-lq-list" });
 const blankLine = Decoration.line({ class: "cm-lq-blank" });
 const codeInfo = Decoration.mark({ class: "cm-lq-code-info" });
@@ -135,6 +139,16 @@ function codeLine(index: number, count: number): Decoration {
   return decoration;
 }
 
+function quotesAround(node: SyntaxNode): number {
+  let count = 0;
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (parent.name === "Blockquote") {
+      count++;
+    }
+  }
+  return count;
+}
+
 const INLINE_CONTAINERS = new Set([
   "Emphasis",
   "StrongEmphasis",
@@ -210,7 +224,11 @@ function buildInline(view: EditorView): DecorationSet {
           return undefined;
         }
         if (name === "Blockquote") {
-          decorateLines(state, decorations, node.from, node.to, () => quoteLine);
+          // The lines of a nested quote also have the classes of the quotes around it.
+          const quoteLine = quoteLines[quotesAround(node.node)];
+          if (quoteLine) {
+            decorateLines(state, decorations, node.from, node.to, () => quoteLine);
+          }
           return undefined;
         }
         if (name === "Admonition") {

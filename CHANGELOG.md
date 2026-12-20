@@ -20,6 +20,7 @@ the check engine, the CLI, and the GitHub Action. The format follows
 - The Lorequill editor no longer strikes through text between three or more tildes, like the preview.
 - Checks, links, anchors, and the preview recognize admonitions, collapsible blocks, and content tabs
   inside a quote (`> !!! note`), as MkDocs does. Links and headings in them are now checked.
+- `Edit` shows nested quotes with one bar per level, like the preview.
 
 ## [0.4.0] - 2026-12-20
 
