@@ -329,6 +329,11 @@ function isDiagnostic(value: unknown): value is EditorDiagnostic {
   );
 }
 
+/** Whether the host accepts `target` in an `openLink` message. */
+export function isLinkTarget(target: string): boolean {
+  return target.length > 0 && target.length <= LIMITS.maxLinkTarget && !hasControlCharacter(target);
+}
+
 /** A link destination is one line without control characters. */
 function hasControlCharacter(text: string): boolean {
   for (let index = 0; index < text.length; index++) {
@@ -411,9 +416,7 @@ export function parseWebviewMessage(value: unknown): WebviewMessage | undefined 
     value.type === "openLink" &&
     hasOnlyKeys(value, ["type", "target"]) &&
     typeof value.target === "string" &&
-    value.target.length > 0 &&
-    value.target.length <= LIMITS.maxLinkTarget &&
-    !hasControlCharacter(value.target)
+    isLinkTarget(value.target)
   ) {
     return { type: "openLink", target: value.target };
   }

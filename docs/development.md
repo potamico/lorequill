@@ -115,6 +115,11 @@ Vitest; ESLint enforces that rule. Its subfolders are features (`git/`, `host/`,
 the composition root that wires them together, and `test-api.ts` is the internal API for the
 integration tests.
 
+Inside `packages/editor/src`, logic that needs no DOM lies at the top level and is unit-tested with
+Vitest. `webview/` holds the parts of the page editor that need the DOM, covered by the webview tests;
+`webview/main.ts` creates the parts and connects them. The parts keep their state to themselves and
+get what they need from the others as parameters or callbacks.
+
 ## Everyday commands
 
 Run these from the repository root.
