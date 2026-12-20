@@ -5,7 +5,9 @@ it the CLI and the GitHub Action), and the libraries they bundle. The engine ver
 extension, the CLI, the Action, and SARIF report is the version of `@lorequill/checks`, so a
 single version number tells authors and CI which engine they run (specification §14).
 
-Releases are made from `main` by a maintainer. Nothing is published automatically.
+Releases are made from `main` by a maintainer. Nothing is published automatically. The release
+VSIX is built by GitHub Actions and carries a build provenance attestation, so anyone can check
+that it was built from the tagged commit of this repository (see [Verifying a VSIX](#verifying-a-vsix)).
 
 ## Publishing accounts
 
@@ -41,7 +43,8 @@ Releases are made from `main` by a maintainer. Nothing is published automaticall
    `[Unreleased]` in `CHANGELOG.md` to a new section for the version, with the release date and
    the compare links. A unit test fails if the packages do not share one version.
 
-3. **Verify and build** on a clean checkout:
+3. **Verify and build** on a clean checkout, as a check before tagging (the release VSIX itself is
+   built by the workflow `release.yml` in step 7):
 
    ```bash
    npm ci
@@ -55,7 +58,8 @@ Releases are made from `main` by a maintainer. Nothing is published automaticall
    `LICENSE.txt` (Apache-2.0), `NOTICE`, and `dist/THIRD_PARTY_NOTICES.txt` are present; sources,
    tests, source maps, and `node_modules` are not; publisher, name, version, and license match.
    It prints a content digest over all entries. Two builds of the same commit have the same
-   digest, even though ZIP timestamps differ; CI checks this.
+   digest, even though ZIP timestamps differ; CI checks this. The workflow's VSIX therefore has
+   the same content digest as yours, but another SHA-256.
 
 4. **Review third-party licenses.** `dist/THIRD_PARTY_NOTICES.txt` and
    `action/dist/THIRD_PARTY_NOTICES.txt` list every bundled package. Check that each new license
@@ -76,22 +80,49 @@ Releases are made from `main` by a maintainer. Nothing is published automaticall
    git push origin v<version>
    ```
 
-8. **Create the GitHub release** for the tag and attach the VSIX from step 3 (or the `vsix`
-   artifact of the CI run for the tagged commit) with its content digest in the notes. Name the
-   commit SHA of the tag in the notes, for pinning the Action.
+   The signed tag records who released the commit. Pushing it starts the workflow `release.yml`:
+   it checks that the commit is on `main` and that the tag matches the extension version, builds
+   and verifies the VSIX, attests its build provenance (signed through Sigstore with the job's
+   OIDC token, no stored key), and creates a **draft release** with the VSIX. The notes are the
+   section of `CHANGELOG.md` for the version, followed by the commit SHA for pinning the Action,
+   the content digest, and the command to verify the attestation. If a release for the tag
+   already exists, the workflow only attaches the VSIX to it; it never replaces an asset.
+
+8. **Review the draft release.** Compare its content digest with the one from step 3, edit the
+   notes if needed, and check the attestation of the attached VSIX:
+
+   ```bash
+   gh release download v<version> --repo potamico/lorequill --pattern '*.vsix'
+   gh attestation verify vscode-lorequill-<version>.vsix --repo potamico/lorequill
+   ```
 
 9. **Publish the extension.** Publishing the GitHub release starts the workflow `publish.yml`
    (drafts and pre-releases do not). It downloads the VSIX from the release, checks it against
-   the digest GitHub recorded for the asset and the extension and version in its manifest, and
-   then waits in the environments `marketplace` and `openvsx` until a maintainer approves the
+   the digest GitHub recorded for the asset, the extension and version in its manifest, and its
+   attestation (built by `release.yml` from the tag, on a runner of GitHub), and then waits in the environments `marketplace` and `openvsx` until a maintainer approves the
    deployments under _Actions → Publish → Review deployments_; both can be approved together.
    Decline a deployment for a release that should not go to that registry. A version that is
    already published is skipped, so the workflow, or one of its jobs, can be started again by
    hand (_Run workflow_ from `main`, with the release tag as input), for example after a failure.
 
+   Releases up to 0.4.0 have no attestation, so `publish.yml` refuses them.
+
    If the workflow cannot publish, upload the same VSIX by hand: on the Marketplace's publisher
    page, and with `npx ovsx publish vscode-lorequill-<version>.vsix` and an Open VSX token. Publish
    the exact VSIX of the release, never a rebuilt one.
+
+## Verifying a VSIX
+
+Every VSIX attached to a release after 0.4.0 has a build provenance attestation. With the
+[GitHub CLI](https://cli.github.com/), check that it was built by `release.yml` from a tag of this
+repository and not changed since:
+
+```bash
+gh attestation verify vscode-lorequill-<version>.vsix --repo potamico/lorequill \
+  --signer-workflow potamico/lorequill/.github/workflows/release.yml
+```
+
+The Marketplace and Open VSX do not show attestations; they receive the same VSIX.
 
 ## Using a release in CI
 

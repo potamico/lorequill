@@ -1,7 +1,9 @@
 name: Publish
 
 # Publishes the VSIX attached to a GitHub release to the Visual Studio Marketplace and Open VSX.
-# The VSIX is the release asset, never a rebuild. A maintainer approves every publication through
+# The VSIX is the release asset, never a rebuild, and must carry the build provenance attestation
+# that release.yml created for the tag. Releases made before release.yml existed (up to 0.4.0)
+# have none, so they cannot be published with this workflow again. A maintainer approves every publication through
 # the environments "marketplace" and "openvsx" (required reviewers, release tags and main only),
 # and both registries accept the jobs through trusted publishing (OIDC), without a stored token.
 # Versions are final on both, so a version that is already published is skipped: a run, or one of
@@ -36,6 +38,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # Reading the attestation of the VSIX.
+      attestations: read
     outputs:
       version: ${{ steps.tag.outputs.version }}
       digest: ${{ steps.digest.outputs.digest }}
@@ -52,7 +58,7 @@ jobs:
           fi
           echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
       - id: digest
-        name: Download the VSIX and check it against the release
+        name: Download the VSIX and check it against the release and its attestation
         env:
           VERSION: ${{ steps.tag.outputs.version }}
         run: |
@@ -69,6 +75,10 @@ jobs:
           manifest="$(unzip -p "$file" extension/package.json)"
           test "$(jq -r '.publisher + "." + .name' <<< "$manifest")" = "$EXTENSION"
           test "$(jq -r .version <<< "$manifest")" = "$VERSION"
+          # Built by release.yml from the tag, on a runner of GitHub.
+          gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-ref "refs/tags/$TAG" --deny-self-hosted-runners
           echo "digest=$actual" >> "$GITHUB_OUTPUT"
 
   marketplace:

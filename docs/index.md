@@ -25,7 +25,9 @@ It is made for docs-as-code knowledge bases built with MkDocs and Material for M
 - [Open VSX](https://open-vsx.org/extension/potamico/vscode-lorequill) for VSCodium and other
   editors based on VS Code.
 - The VSIX of every release is attached to the
-  [GitHub releases](https://github.com/potamico/lorequill/releases).
+  [GitHub releases](https://github.com/potamico/lorequill/releases). From the first release after 0.4.0 on, it has a build
+  provenance attestation: `gh attestation verify vscode-lorequill-<version>.vsix --repo potamico/lorequill`
+  shows that it was built by GitHub Actions from the tagged commit.
 
 Then follow [Getting started](getting-started.md).
 
