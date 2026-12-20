@@ -31,6 +31,12 @@ the check engine, the CLI, and the GitHub Action. The format follows
 - Aligning a table column left, center, or right shows in `Edit` at once, not only after the page is
   opened again.
 
+### Security
+
+- The VSIX of a release is built by GitHub Actions and has a build provenance attestation:
+  `gh attestation verify vscode-lorequill-<version>.vsix --repo potamico/lorequill` shows that it
+  was built from the tagged commit. Publishing to the Marketplace and Open VSX checks it.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

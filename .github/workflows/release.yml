@@ -1,0 +1,135 @@
+name: Release
+
+# Builds the VSIX of a release tag, attests its build provenance, and attaches it to a draft
+# GitHub release. Anyone can then check that the VSIX was built by this workflow from the tagged
+# commit of this repository:
+#
+#   gh attestation verify vscode-lorequill-<version>.vsix --repo potamico/lorequill
+#
+# The attestation is signed through Sigstore with the job's OIDC token: no key is stored.
+# Publishing the draft release starts publish.yml, which verifies the attestation before it
+# publishes the VSIX. A failed job can be run again: an existing asset is never replaced.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and attest the VSIX
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # The OIDC token for the Sigstore signing certificate, and storing the attestation.
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - id: tag
+        name: Check the tag
+        run: |
+          if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "::error::Not a release tag: $TAG"
+            exit 1
+          fi
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the commit and the version
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          # Releases are made from main (docs/release.md).
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The commit of $TAG is not on main."
+            exit 1
+          fi
+          actual="$(jq -r .version packages/extension/package.json)"
+          if [ "$actual" != "$VERSION" ]; then
+            echo "::error::$TAG does not match the extension version $actual."
+            exit 1
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Builds and verifies the VSIX (docs/release.md, step 3) and writes the release notes: the
+      # section of CHANGELOG.md for the version, the commit, and the content digest.
+      - name: Package and write the release notes
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          npm run package 2>&1 | tee package.log
+          digest="$(grep -o 'content digest [0-9a-f]*' package.log | cut -d ' ' -f 3)"
+          test -n "$digest"
+          mkdir release
+          mv "dist/vscode-lorequill-$VERSION.vsix" release/
+          awk -v heading="## [$VERSION]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            found { print }
+          ' CHANGELOG.md > release/notes.md
+          if ! grep -q '[^[:space:]]' release/notes.md; then
+            echo "::error::CHANGELOG.md has no section for $VERSION."
+            exit 1
+          fi
+          cat >> release/notes.md <<EOF
+
+          ---
+
+          - Commit: \`$GITHUB_SHA\`. Pin the Action to it: \`potamico/lorequill/action@$GITHUB_SHA\`.
+          - Content digest of \`vscode-lorequill-$VERSION.vsix\`: \`$digest\`.
+          - Build provenance: \`gh attestation verify vscode-lorequill-$VERSION.vsix --repo $GITHUB_REPOSITORY\`
+          EOF
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/vscode-lorequill-${{ steps.tag.outputs.version }}.vsix
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Attach the VSIX to the release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Creating the release and uploading its asset.
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      # A release made by hand for the tag gets the VSIX; otherwise a draft is created, for a
+      # maintainer to review and publish. An asset that is already there is never replaced.
+      - name: Attach the VSIX
+        run: |
+          file="release/vscode-lorequill-$VERSION.vsix"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$file" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" "$file" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+              --title "Lorequill $VERSION" --notes-file release/notes.md
+          fi
