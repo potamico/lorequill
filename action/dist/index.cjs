@@ -26893,9 +26893,14 @@ var ADMONITION_MARKER = /^(!!!|\?\?\?\+?)[ \t]*([\w-]+(?:[ \t]+[\w-]+)*)(?:[ \t]
 var TAB = /^(===[+!]{0,2})[ \t]+"(.*?)"[ \t]*$/;
 var FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 var FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
+var QUOTE_MARK = /^[ \t]*> ?/;
 var LIST_ITEM = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/;
 var TAB_WIDTH = 4;
+var MAX_QUOTE_DEPTH = 100;
 function findContainers(text4) {
+  return scanContainers(text4, 0);
+}
+function scanContainers(text4, quoteDepth) {
   const lines = scanLines(text4);
   const containers = [];
   let fence;
@@ -26916,8 +26921,19 @@ function findContainers(text4) {
       fence = { char: opening[1].charAt(0), length: opening[1].length };
       continue;
     }
-    const header = parseHeader(line.content.trimStart());
-    if (!header || line.indent >= TAB_WIDTH && !insideListItem(lines, index2)) {
+    const quoteMark = QUOTE_MARK.test(line.content);
+    const header = quoteMark ? void 0 : parseHeader(line.content.trimStart());
+    if (!quoteMark && !header || line.indent >= TAB_WIDTH && !insideListItem(lines, index2)) {
+      continue;
+    }
+    if (!header) {
+      const quote = quoteLines(lines, index2);
+      if (quoteDepth < MAX_QUOTE_DEPTH) {
+        for (const container of findQuotedContainers(quote, quoteDepth + 1)) {
+          containers.push(container);
+        }
+      }
+      index2 += quote.length - 1;
       continue;
     }
     const bodyIndent = line.indent + TAB_WIDTH;
@@ -26956,6 +26972,51 @@ function findContainers(text4) {
     index2 = last;
   }
   return containers;
+}
+function quoteLines(lines, index2) {
+  const quote = [];
+  const indent2 = lines[index2]?.indent ?? 0;
+  for (let scan = index2; scan < lines.length; scan++) {
+    const line = lines[scan];
+    if (!line) {
+      break;
+    }
+    const mark = QUOTE_MARK.exec(line.content)?.[0];
+    if (mark === void 0 && (line.blank || line.indent < indent2 + TAB_WIDTH)) {
+      break;
+    }
+    const removed = mark?.length ?? charactersForColumns(line.content, indent2);
+    quote.push({ lineStart: line.start, removed, content: line.content.slice(removed) });
+  }
+  return quote;
+}
+function findQuotedContainers(quote, quoteDepth) {
+  const containers = scanContainers(quote.map(({ content: content3 }) => content3).join("\n"), quoteDepth);
+  let start = 0;
+  let index2 = 0;
+  const outer = (offset) => {
+    let line = quote[index2];
+    while (line && offset > start + line.content.length) {
+      start += line.content.length + 1;
+      index2++;
+      line = quote[index2];
+    }
+    return line ? line.lineStart + line.removed + offset - start : offset;
+  };
+  return containers.map((container) => ({
+    ...container,
+    start: outer(container.start),
+    body: container.body.map(({ lineStart, removed, content: content3 }) => {
+      const mapped = outer(lineStart);
+      const line = quote[index2];
+      return {
+        lineStart: line?.lineStart ?? mapped,
+        removed: (line?.removed ?? 0) + removed,
+        content: content3
+      };
+    }),
+    end: outer(container.end)
+  }));
 }
 function parseHeader(content3) {
   const admonition = ADMONITION_MARKER.exec(content3);
@@ -27050,11 +27111,15 @@ function parseWithContainers(text4) {
   const pieces = [];
   let copied = 0;
   for (const container of containers) {
-    pieces.push(
-      text4.slice(copied, container.start),
-      blank(text4.slice(container.start, container.end))
-    );
-    copied = container.end;
+    const header = { start: container.start, end: headerEnd(text4, container) };
+    const body = container.body.map(({ lineStart, removed, content: content3 }) => ({
+      start: lineStart + removed,
+      end: lineStart + removed + content3.length
+    }));
+    for (const { start, end } of [header, ...body]) {
+      pieces.push(text4.slice(copied, start), blank(text4.slice(start, end)));
+      copied = end;
+    }
   }
   pieces.push(text4.slice(copied));
   const main = pieces.join("");
@@ -27067,6 +27132,9 @@ function parseWithContainers(text4) {
     insertNode(root, containerNode(container, lineStarts), container.indent);
   }
   return root;
+}
+function headerEnd(text4, container) {
+  return container.start + readLine(text4.slice(container.start, container.end), 0).content.length;
 }
 function containerNode(block, lineStarts) {
   const subText = block.body.map((line) => line.content).join("\n");
@@ -27117,6 +27185,17 @@ function insertNode(parent, node2, indent2) {
   }
   const enclosing = children[index2 - 1];
   if (enclosing && "children" in enclosing && enclosing.type !== "container" && (enclosing.position?.end.offset ?? 0) >= end) {
+    insertNode(enclosing, node2, indent2);
+    return;
+  }
+  if (enclosing?.type === "blockquote" && (enclosing.position?.end.offset ?? 0) >= start) {
+    if (enclosing.position && node2.position) {
+      enclosing.position.end = { ...node2.position.end };
+    }
+    insertNode(enclosing, node2, indent2);
+    return;
+  }
+  if (enclosing?.type === "listItem" && indent2 > 0) {
     insertNode(enclosing, node2, indent2);
     return;
   }

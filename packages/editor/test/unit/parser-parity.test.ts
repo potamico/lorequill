@@ -15,7 +15,6 @@ const REASONS = {
   tabs: "The editor has no content tabs; their indented body is an indented code block to it.",
   lazyContinuation:
     "An unindented line after the body continues the paragraph, as in quotes (admonition-syntax.ts).",
-  quotedAdmonition: "The container scan of the checks does not look inside quotes.",
   bareHost: "Lezer links bare addresses only with a dot in the host name.",
 } as const;
 
@@ -134,6 +133,11 @@ const CORPUS: Readonly<Record<string, readonly string[]>> = {
     "!!! note\n\n    ```py\n    x\n    ```\n",
     "!!! note\n# h",
     "!!! note\n\tx *y*\n",
+    "> !!! note\n>     x\n",
+    "> a\n>\n> ??? tip\n>     *x*\n>\n>     - b\n>\n> c\n",
+    "> > !!! note\n> >     *x*\n",
+    "> - a\n>\n>     !!! note\n>         *x*\n",
+    "!!! note\n    > !!! tip\n    >     *x*\n",
   ],
   "front matter": [
     "---\na: '*b*'\nc:\n  - '[x](y)'\n---\n# T\n",
@@ -157,11 +161,6 @@ const KNOWN_IN_CORPUS: readonly (KnownDifference & { readonly text: string })[] 
     reason: "lazyContinuation",
     text: "!!! note\n    a\nlazy",
     differences: ["editor: admonition !!! note …", "preview: admonition !!! note …"],
-  },
-  {
-    reason: "quotedAdmonition",
-    text: "> !!! note\n>     x\n",
-    differences: ["editor: admonition !!! note …"],
   },
   {
     reason: "bareHost",
