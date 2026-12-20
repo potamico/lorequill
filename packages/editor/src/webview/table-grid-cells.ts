@@ -63,11 +63,16 @@ export function render(source: string): HTMLTableCellElement[][] {
 /** Shows a cell's rendered content, with the alignment the renderer gave it. */
 export function showRendered(cell: HTMLTableCellElement, rendered: HTMLTableCellElement): void {
   cell.innerHTML = rendered.innerHTML;
-  const style = rendered.getAttribute("style");
-  if (style === null) {
-    cell.removeAttribute("style");
+  showAlignment(cell, rendered);
+}
+
+/** Gives a cell the alignment of its column; the renderer sets it as the `align` attribute. */
+function showAlignment(cell: HTMLTableCellElement, rendered: HTMLTableCellElement): void {
+  const align = rendered.getAttribute("align");
+  if (align === null) {
+    cell.removeAttribute("align");
   } else {
-    cell.setAttribute("style", style);
+    cell.setAttribute("align", align);
   }
 }
 
@@ -97,13 +102,16 @@ export function refresh(grid: HTMLElement, source: string): void {
     row.forEach((cell, column) => {
       const input = activeInput(cell);
       const text = texts[rowIndex]?.[column] ?? "";
+      const fresh = rendered[rowIndex]?.[column];
       if (input && document.activeElement === input) {
         if (escapeCell(input.value).trim() !== text) {
           input.value = text;
         }
+        if (fresh) {
+          showAlignment(cell, fresh);
+        }
         return;
       }
-      const fresh = rendered[rowIndex]?.[column];
       if (fresh) {
         showRendered(cell, fresh);
       }

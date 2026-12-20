@@ -887,6 +887,7 @@ body[data-mode="view"] #editor {
   font-family: var(--vscode-editor-font-family);
   font-size: 0.92em;
   font-weight: normal;
+  text-align: inherit;
 }
 
 /* Hidden toolbar buttons stay hidden although buttons are flex containers. */
