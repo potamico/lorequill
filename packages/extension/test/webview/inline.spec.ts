@@ -41,3 +41,37 @@ test("an admonition in a list item is indented like the item's text", async ({ p
   // The source indentation does not indent the text inside the box a second time.
   await expect(page.locator(".cm-lq-adm", { hasText: "In the item." })).toHaveText("In the item.");
 });
+
+test("content tabs show their title and their content as Markdown", async ({ page }) => {
+  await openEditor(
+    page,
+    'Text\n\n=== "Linux"\n    ```sh\n    ls\n    ```\n\n=== "Other"\n    Some **bold** text.\n\n    !!! note\n        Inside.\n\nAfter\n',
+  );
+  await expect(page.locator(".cm-lq-tab-label")).toHaveText(["Linux", "Other"]);
+  await expect(page.locator(".cm-lq-tab.cm-lq-code-block", { hasText: "ls" })).toHaveText("ls");
+  await expect(page.locator(".cm-lq-tab", { hasText: "Some" })).toHaveText("Some bold text.");
+  await expect(page.locator(".cm-lq-tab.cm-lq-adm", { hasText: "Inside." })).toBeVisible();
+  await expect(page.locator(".cm-line", { hasText: "After" })).not.toHaveClass(/cm-lq-tab/);
+
+  // With the cursor on it, the marker line shows its source and can be edited.
+  await page.locator(".cm-lq-tab-label", { hasText: "Other" }).click();
+  await expect(page.locator(".cm-line", { hasText: "Other" })).toHaveText('=== "Other"');
+});
+
+test("a click on the title of an admonition shows its source", async ({ page }) => {
+  await openEditor(page, 'Text\n\n!!! note "Title"\n    Inside.\n');
+  await page.locator(".cm-lq-adm-heading").click();
+  await expect(page.locator(".cm-line", { hasText: "Title" })).toHaveText('!!! note "Title"');
+});
+
+test("a tab in a list item is indented like the item's text", async ({ page }) => {
+  await openEditor(
+    page,
+    'Text\n\n- Item\n\n    === "A"\n        In the item.\n\n!!! note\n    Box\n',
+  );
+  const left = async (text: string): Promise<number> =>
+    (await page.locator(".cm-line", { hasText: text }).boundingBox())?.x ?? 0;
+  const tab = page.locator(".cm-lq-tab", { hasText: "In the item." });
+  expect(await left("In the item.")).toBeGreaterThan((await left("Box")) + 20);
+  await expect(tab).toHaveCSS("padding-left", "0px");
+});

@@ -1,62 +1,11 @@
-import { tags } from "@lezer/highlight";
-import type { Line, MarkdownConfig } from "@lezer/markdown";
 import { ADMONITION_MARKER } from "@lorequill/markdown/containers";
+import { containerSyntax } from "./container-syntax";
 
 /**
  * Material for MkDocs admonitions (`!!! note "Title"`) and collapsible blocks (`??? tip`,
- * `???+ tip`) for the CodeMirror Markdown parser. Like a blockquote, the block is a composite: its
- * body is the following lines that are blank or indented by four more columns than the marker,
- * and the body is parsed as ordinary Markdown, so lists, emphasis, and code inside are recognized.
- * The marker syntax is the one `packages/markdown` uses for checks and the preview.
- *
- * One difference to Python-Markdown is accepted because this parser only drives the editor's
- * display: an unindented line directly after a body paragraph continues that paragraph (CommonMark
- * lazy continuation, as for blockquotes) instead of ending the block.
+ * `???+ tip`) for the CodeMirror Markdown parser.
  */
-
-const BODY_INDENT = 4;
-
-function isMarker(line: Line): boolean {
-  return line.indent - line.baseIndent < 4 && ADMONITION_MARKER.test(line.text.slice(line.pos));
-}
-
-export const admonitionSyntax: MarkdownConfig = {
-  defineNodes: [
-    {
-      name: "Admonition",
-      block: true,
-      composite(_cx, line, value) {
-        if (line.next < 0) {
-          return true;
-        }
-        if (line.indent < line.baseIndent + value) {
-          return false;
-        }
-        line.moveBaseColumn(line.baseIndent + value);
-        return true;
-      },
-    },
-    { name: "AdmonitionMark", style: tags.processingInstruction },
-  ],
-  parseBlock: [
-    {
-      name: "Admonition",
-      parse(cx, line) {
-        if (!isMarker(line)) {
-          return false;
-        }
-        cx.startComposite("Admonition", line.pos, line.indent - line.baseIndent + BODY_INDENT);
-        cx.addElement(
-          cx.elt("AdmonitionMark", cx.lineStart + line.pos, cx.lineStart + line.text.length),
-        );
-        line.moveBase(line.text.length);
-        return null;
-      },
-      // A marker line ends a paragraph, like a heading does.
-      endLeaf: (_cx, line) => isMarker(line),
-    },
-  ],
-};
+export const admonitionSyntax = containerSyntax("Admonition", ADMONITION_MARKER);
 
 /** The admonition families of Material for MkDocs, with the aliases it accepts. */
 const FAMILIES: Readonly<Record<string, string>> = {

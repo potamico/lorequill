@@ -43,6 +43,30 @@ export class AdmonitionTitleWidget extends WidgetType {
     }
     return title;
   }
+  /** A click puts the cursor on the marker line, which then shows its source. */
+  override ignoreEvent(): boolean {
+    return false;
+  }
+}
+
+/** The title of a content tab, like the label of the open tab in the preview. */
+export class TabTitleWidget extends WidgetType {
+  constructor(private readonly title: string) {
+    super();
+  }
+  override eq(other: TabTitleWidget): boolean {
+    return other.title === this.title;
+  }
+  toDOM(): HTMLElement {
+    const label = document.createElement("span");
+    label.className = "cm-lq-tab-label";
+    label.textContent = this.title;
+    return label;
+  }
+  /** A click puts the cursor on the marker line, which then shows its source. */
+  override ignoreEvent(): boolean {
+    return false;
+  }
 }
 
 /** A task-list checkbox; clicking it toggles the marker in the text (one undoable edit). */

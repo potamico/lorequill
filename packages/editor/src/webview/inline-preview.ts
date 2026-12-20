@@ -6,14 +6,17 @@ import {
   type EditorView,
   ViewPlugin,
   type ViewUpdate,
+  type WidgetType,
 } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 import { readAdmonitionHeader } from "../admonition-syntax";
+import { readTabTitle } from "../content-tab-syntax";
 import {
   AdmonitionTitleWidget,
   BulletWidget,
   CheckboxWidget,
   HorizontalRuleWidget,
+  TabTitleWidget,
 } from "./live-preview-widgets";
 import { selects } from "./selection";
 
@@ -58,13 +61,24 @@ const checkboxes = [false, true].map((checked) =>
   Decoration.replace({ widget: new CheckboxWidget(checked) }),
 );
 
+const CONTAINERS = new Set(["Blockquote", "Admonition", "ContentTab"]);
+
+function insideContainer(node: SyntaxNode): boolean {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (CONTAINERS.has(parent.name)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
- * Whether a block belongs to a list item directly: not through a quote or an admonition, which
- * have their own indentation.
+ * Whether a block belongs to a list item directly: not through a quote, an admonition, or a tab,
+ * which have their own indentation.
  */
 function inListItem(node: SyntaxNode): boolean {
   for (let parent = node.parent; parent; parent = parent.parent) {
-    if (parent.name === "Blockquote" || parent.name === "Admonition") {
+    if (CONTAINERS.has(parent.name)) {
       return false;
     }
     if (parent.name === "ListItem") {
@@ -74,12 +88,42 @@ function inListItem(node: SyntaxNode): boolean {
   return false;
 }
 
+/** How a container looks: the classes of its lines and the widget that replaces its marker. */
+interface ContainerLook {
+  readonly name: string;
+  readonly classes: readonly string[];
+  readonly title: WidgetType;
+}
+
+function containerLook(
+  state: EditorState,
+  node: SyntaxNode,
+  marker: string,
+): ContainerLook | undefined {
+  if (node.name === "ContentTab") {
+    const title = readTabTitle(marker);
+    // Inside another box, a tab has only its label: a line shows the side bar of one box.
+    const classes = insideContainer(node) ? [] : ["cm-lq-tab"];
+    return title === undefined
+      ? undefined
+      : { name: "cm-lq-tab", classes, title: new TabTitleWidget(title) };
+  }
+  const header = readAdmonitionHeader(marker);
+  return (
+    header && {
+      name: "cm-lq-adm",
+      classes: ["cm-lq-adm", `cm-lq-adm-${header.family}`],
+      title: new AdmonitionTitleWidget(header),
+    }
+  );
+}
+
 /**
- * Decorates an admonition: a colored box over its lines (up to the last line with content), the
- * marker replaced by an icon and title outside the cursor line, and the body indentation hidden.
- * In a list item, the box is indented like the item's text instead of by spaces inside the box.
+ * Decorates an admonition or a content tab: classes for its lines (up to the last line with
+ * content), the marker replaced by the title outside the cursor line, and the body indentation
+ * hidden. In a list item, the block is indented like the item's text instead of by spaces.
  */
-function decorateAdmonition(
+function decorateContainer(
   state: EditorState,
   decorations: Range<Decoration>[],
   node: SyntaxNode,
@@ -87,8 +131,8 @@ function decorateAdmonition(
 ): void {
   const { from, to } = node;
   const { from: markFrom, to: markTo } = mark;
-  const header = readAdmonitionHeader(state.sliceDoc(markFrom, markTo));
-  if (!header) {
+  const look = containerLook(state, node, state.sliceDoc(markFrom, markTo));
+  if (!look) {
     return;
   }
   const first = state.doc.lineAt(from);
@@ -103,12 +147,15 @@ function decorateAdmonition(
   const indentation = `--lq-indent: ${String(LIST_INDENT_EM + markerIndent * SPACE_EM)}em`;
   for (let number = first.number; number <= last.number; number++) {
     const line = state.doc.line(number);
-    const classes = ["cm-lq-adm", `cm-lq-adm-${header.family}`];
+    const classes = [...look.classes];
+    if (listIndent) {
+      classes.push(`${look.name}-in-list`);
+    }
     if (number === first.number) {
-      classes.push("cm-lq-adm-title");
+      classes.push(`${look.name}-title`);
     }
     if (number === last.number) {
-      classes.push("cm-lq-adm-last");
+      classes.push(`${look.name}-last`);
     }
     decorations.push(
       Decoration.line({
@@ -129,9 +176,7 @@ function decorateAdmonition(
     }
   }
   if (!onCursorLine(state, markFrom, markTo)) {
-    decorations.push(
-      Decoration.replace({ widget: new AdmonitionTitleWidget(header) }).range(markFrom, markTo),
-    );
+    decorations.push(Decoration.replace({ widget: look.title }).range(markFrom, markTo));
   }
 }
 
@@ -204,7 +249,7 @@ function buildInline(view: EditorView): DecorationSet {
   const decorations: Range<Decoration>[] = [];
   const codeBlocks: { from: number; to: number }[] = [];
   // Blocks that span two visible ranges are entered twice but decorated once.
-  const admonitions = new Set<number>();
+  const containers = new Set<number>();
   for (const { from, to } of view.visibleRanges) {
     syntaxTree(state).iterate({
       from,
@@ -265,11 +310,11 @@ function buildInline(view: EditorView): DecorationSet {
           }
           return undefined;
         }
-        if (name === "Admonition") {
-          const mark = node.node.getChild("AdmonitionMark");
-          if (mark && !admonitions.has(node.from)) {
-            admonitions.add(node.from);
-            decorateAdmonition(state, decorations, node.node, mark);
+        if (name === "Admonition" || name === "ContentTab") {
+          const mark = node.node.getChild(`${name}Mark`);
+          if (mark && !containers.has(node.from)) {
+            containers.add(node.from);
+            decorateContainer(state, decorations, node.node, mark);
           }
           return undefined;
         }

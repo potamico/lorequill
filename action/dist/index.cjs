@@ -26890,7 +26890,7 @@ function gfm(options) {
 
 // ../markdown/src/containers.ts
 var ADMONITION_MARKER = /^(!!!|\?\?\?\+?)[ \t]*([\w-]+(?:[ \t]+[\w-]+)*)(?:[ \t]+"(.*?)")?[ \t]*$/;
-var TAB = /^(===[+!]{0,2})[ \t]+"(.*?)"[ \t]*$/;
+var TAB_MARKER = /^(===[+!]{0,2})[ \t]+"(.*?)"[ \t]*$/;
 var FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 var FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
 var QUOTE_MARK = /^[ \t]*> ?/;
@@ -27029,7 +27029,7 @@ function parseHeader(content3) {
       ...admonition[3] === void 0 ? {} : { title: admonition[3] }
     };
   }
-  const tab = TAB.exec(content3);
+  const tab = TAB_MARKER.exec(content3);
   if (tab?.[1] && tab[2] !== void 0) {
     return { kind: "tab", marker: tab[1], title: tab[2] };
   }

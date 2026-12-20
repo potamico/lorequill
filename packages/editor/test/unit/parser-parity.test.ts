@@ -12,7 +12,6 @@ const REASONS = {
   references:
     "Lezer parses incrementally and does not know the definitions, so [text] without one is a link to it.",
   footnotes: "Lezer has no footnotes and sees [^1] as a reference link.",
-  tabs: "The editor has no content tabs; their indented body is an indented code block to it.",
   lazyContinuation:
     "An unindented line after the body continues the paragraph, as in quotes (admonition-syntax.ts).",
   bareHost: "Lezer links bare addresses only with a dot in the host name.",
@@ -45,16 +44,6 @@ const KNOWN_IN_SAMPLES: Readonly<Record<string, readonly KnownDifference[]>> = {
     },
   ],
   "demo/docs/syntax/material.md": [
-    {
-      reason: "tabs",
-      differences: [
-        "editor: code ```shell …",
-        "editor: code ```shell …",
-        "preview: fenced code ```shell …",
-        "preview: fenced code ```shell …",
-        "preview: admonition !!! note …",
-      ],
-    },
     // An abbreviation definition: *[HTML]: Hypertext Markup Language
     { reason: "references", differences: ["editor: link [HTML]"] },
   ],
@@ -139,6 +128,15 @@ const CORPUS: Readonly<Record<string, readonly string[]>> = {
     "> - a\n>\n>     !!! note\n>         *x*\n",
     "!!! note\n    > !!! tip\n    >     *x*\n",
   ],
+  "content tabs": [
+    '=== "Tab"\n\n    **x**\n',
+    '=== "A"\n    ```sh\n    a\n    ```\n\n=== "B"\n    !!! note\n        *x*\n\nafter',
+    'text\n===! "A"\n    - b\n===+ "B"\n    c',
+    '- a\n\n    === "A"\n        *x*\n',
+    '> === "A"\n>     *x*\n',
+    "Title\n===\n\n===\n",
+    "=== A\n\n    *x*\n",
+  ],
   "front matter": [
     "---\na: '*b*'\nc:\n  - '[x](y)'\n---\n# T\n",
     "---\n- a\n---\npara\n*b*",
@@ -156,7 +154,6 @@ const KNOWN_IN_CORPUS: readonly (KnownDifference & { readonly text: string })[] 
     differences: ["editor: link [undefined]", "editor: link [1]"],
   },
   { reason: "footnotes", text: "x[^1]\n\n[^1]: note", differences: ["editor: link [^1]"] },
-  { reason: "tabs", text: '=== "Tab"\n\n    **x**\n', differences: ["preview: strong **x**"] },
   {
     reason: "lazyContinuation",
     text: "!!! note\n    a\nlazy",
