@@ -244,3 +244,21 @@ test("the toolbar menu offers moving rows and columns and deleting the table", a
   await menu.getByRole("menuitem", { name: labels.tableMoveColumnRight }).click();
   await expect.poll(() => hostText(target)).toMatch(/\| Price \| Item \|/);
 });
+
+test("aligning a column shows at once, also in the cell being edited", async ({ page: target }) => {
+  await cell(target, 1, 1).click();
+  await expect(cellInput(target)).toBeVisible();
+  for (const [command, align] of [
+    ["tableAlignCenter", "center"],
+    ["tableAlignLeft", "left"],
+    ["tableAlignRight", "right"],
+  ] as const) {
+    await runCommand(target, command);
+    for (const row of [0, 1]) {
+      await expect(cell(target, row, 1)).toHaveAttribute("align", align);
+    }
+    await expect(cellInput(target)).toHaveCSS("text-align", new RegExp(`${align}$`));
+    await expect(cell(target, 1, 0)).not.toHaveAttribute("align");
+  }
+  await expect.poll(() => hostText(target)).toMatch(/\| -+ \| -+: \|/);
+});

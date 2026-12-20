@@ -568,25 +568,56 @@ body[data-mode="view"] #editor {
   width: 1em;
 }
 
+/* A nested quote has one more bar per level, 20px apart as in the preview. The border is the bar of
+   the outermost quote; the others are drawn as a background. */
 .cm-editor.cm-lq-preview .cm-lq-quote {
+  --lq-nested-quotes: 0;
   border-left: 4px solid var(--lq-quote-bar);
   background-color: var(--lq-quote-background);
-  padding-left: 16px;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 16px,
+    var(--lq-quote-bar) 16px 20px
+  );
+  background-size: calc(var(--lq-nested-quotes) * 20px) 100%;
+  background-repeat: no-repeat;
+  padding-left: calc(16px + var(--lq-nested-quotes) * 20px);
   margin-left: var(--lq-gutter);
   margin-right: var(--lq-gutter);
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-2 {
+  --lq-nested-quotes: 1;
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-3 {
+  --lq-nested-quotes: 2;
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-4 {
+  --lq-nested-quotes: 3;
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-5 {
+  --lq-nested-quotes: 4;
+}
+
+.cm-editor.cm-lq-preview .cm-lq-quote-6 {
+  --lq-nested-quotes: 5;
 }
 
 .cm-editor.cm-lq-preview .cm-lq-quote * {
   font-style: normal;
 }
 
-/* Material for MkDocs admonitions: the family color tints the box, its bar, and the title. */
+/* Material for MkDocs admonitions: the family color tints the box, its bar, and the title. In a list
+   item, `--lq-indent` moves the box below the item's text. */
 .cm-editor.cm-lq-preview .cm-lq-adm {
   border-left: 4px solid var(--lq-adm);
   background-color: color-mix(in srgb, var(--lq-adm) 8%, transparent);
   padding-left: 16px;
   padding-right: 12px;
-  margin-left: var(--lq-gutter);
+  margin-left: calc(var(--lq-gutter) + var(--lq-indent, 0em));
   margin-right: var(--lq-gutter);
 }
 
@@ -857,6 +888,7 @@ body[data-mode="view"] #editor {
   font-family: var(--vscode-editor-font-family);
   font-size: 0.92em;
   font-weight: normal;
+  text-align: inherit;
 }
 
 /* Hidden toolbar buttons stay hidden although buttons are flex containers. */
