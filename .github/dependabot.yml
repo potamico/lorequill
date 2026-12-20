@@ -1,15 +1,15 @@
 version: 2
 
-# Groups keep the number of pull requests and CI runs low. A group covers version updates only
-# unless it says `applies-to: security-updates`; security updates arrive at once, not weekly.
+# A monthly schedule and groups keep the number of pull requests and CI runs low. Security updates
+# do not wait for the schedule. A group covers version updates only unless it says
+# `applies-to: security-updates`.
 
 updates:
   # npm workspaces: one lockfile in the repository root covers all packages.
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     open-pull-requests-limit: 10
     # Do not adopt a release in its first week; this gives the community time to find a bad or
     # compromised release. Security updates are not delayed.
@@ -49,8 +49,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     cooldown:
       default-days: 7
     labels: [dependencies]
@@ -67,8 +66,7 @@ updates:
   - package-ecosystem: pip
     directories: [/docs, /docs/examples/mkdocs]
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     cooldown:
       default-days: 7
     labels: [dependencies]
