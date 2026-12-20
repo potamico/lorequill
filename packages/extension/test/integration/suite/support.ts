@@ -12,7 +12,7 @@ export interface TreeSnapshot {
   readonly children: readonly TreeSnapshot[];
 }
 
-/** Mirrors `EditorSessionProbe` of src/editor/page-editor.ts. */
+/** Mirrors `EditorSessionProbe` of src/editor/editor-session.ts. */
 export interface EditorSessionProbe {
   readonly uri: vscode.Uri;
   readonly sent: readonly { readonly type: string; readonly [key: string]: unknown }[];
