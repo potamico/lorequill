@@ -568,6 +568,46 @@ body[data-mode="view"] #editor {
   width: 1em;
 }
 
+/* Content tabs: the tabs of a group are shown below each other, because all of them can be edited. A
+   thin bar marks the lines that belong to a tab. */
+.cm-editor.cm-lq-preview .cm-lq-tab {
+  --lq-tab-indent: 16px;
+  position: relative;
+  margin-left: calc(var(--lq-gutter) + var(--lq-indent, 0em) + var(--lq-tab-indent));
+  padding-left: 0;
+}
+
+.cm-editor.cm-lq-preview .cm-lq-tab::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--lq-tab-indent));
+  border-left: 2px solid var(--lq-rule);
+}
+
+.cm-editor.cm-lq-preview .cm-lq-tab.cm-lq-list {
+  padding-left: 1.2em;
+}
+
+/* Every line of a list item is a list line; here `--lq-indent` already contains that indentation. */
+.cm-editor.cm-lq-preview .cm-lq-tab-in-list.cm-lq-list {
+  padding-left: 0;
+}
+
+/* The bar of these boxes is a border, which the position of the tab's bar does not include. */
+.cm-editor.cm-lq-preview .cm-lq-tab.cm-lq-adm::before,
+.cm-editor.cm-lq-preview .cm-lq-tab.cm-lq-quote::before {
+  left: calc(-1 * var(--lq-tab-indent) - 4px);
+}
+
+.cm-editor.cm-lq-preview .cm-lq-tab-label {
+  display: inline-block;
+  padding: 4px 0;
+  border-bottom: 2px solid var(--vscode-textLink-foreground);
+  font-weight: 600;
+}
+
 /* A nested quote has one more bar per level, 20px apart as in the preview. The border is the bar of
    the outermost quote; the others are drawn as a background. */
 .cm-editor.cm-lq-preview .cm-lq-quote {
@@ -582,7 +622,7 @@ body[data-mode="view"] #editor {
   background-size: calc(var(--lq-nested-quotes) * 20px) 100%;
   background-repeat: no-repeat;
   padding-left: calc(16px + var(--lq-nested-quotes) * 20px);
-  margin-left: var(--lq-gutter);
+  margin-left: calc(var(--lq-gutter) + var(--lq-tab-indent, 0px));
   margin-right: var(--lq-gutter);
 }
 
@@ -617,7 +657,7 @@ body[data-mode="view"] #editor {
   background-color: color-mix(in srgb, var(--lq-adm) 8%, transparent);
   padding-left: 16px;
   padding-right: 12px;
-  margin-left: calc(var(--lq-gutter) + var(--lq-indent, 0em));
+  margin-left: calc(var(--lq-gutter) + var(--lq-indent, 0em) + var(--lq-tab-indent, 0px));
   margin-right: var(--lq-gutter);
 }
 
@@ -659,7 +699,7 @@ body[data-mode="view"] #editor {
   line-height: 1.5;
   background-color: var(--vscode-textCodeBlock-background);
   padding: 0 16px;
-  margin-left: var(--lq-gutter);
+  margin-left: calc(var(--lq-gutter) + var(--lq-tab-indent, 0px));
   margin-right: var(--lq-gutter);
 }
 

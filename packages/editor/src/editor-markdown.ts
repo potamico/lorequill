@@ -2,6 +2,7 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import type { LanguageSupport } from "@codemirror/language";
 import { admonitionSyntax } from "./admonition-syntax";
 import { codeLanguages } from "./code-languages";
+import { contentTabSyntax } from "./content-tab-syntax";
 import { frontMatterSyntax } from "./front-matter-syntax";
 import { singleTildeStrikethrough } from "./strikethrough-syntax";
 
@@ -19,6 +20,7 @@ export function editorMarkdown(): LanguageSupport {
     extensions: [
       frontMatterSyntax(() => support.language.parser),
       admonitionSyntax,
+      contentTabSyntax,
       singleTildeStrikethrough,
     ],
     codeLanguages: codeLanguages(),

@@ -13,6 +13,11 @@ the check engine, the CLI, and the GitHub Action. The format follows
   without a profile, asks for the directory with the pages and creates a minimal
   `.lorequill/config.yaml`. An existing profile is never overwritten.
 
+### Changed
+
+- `Edit` shows content tabs (`=== "Title"`) with their title and their content as rendered Markdown,
+  below each other, instead of as source.
+
 ### Fixed
 
 - A code fence or other Markdown syntax in the front matter no longer changes how the Lorequill
@@ -22,6 +27,7 @@ the check engine, the CLI, and the GitHub Action. The format follows
   inside a quote (`> !!! note`), as MkDocs does. Links and headings in them are now checked.
 - `Edit` shows nested quotes with one bar per level, like the preview.
 - `Edit` indents an admonition in a list item like the item's text.
+- A click on the title of an admonition in `Edit` shows its source for editing.
 - Aligning a table column left, center, or right shows in `Edit` at once, not only after the page is
   opened again.
 

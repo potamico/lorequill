@@ -39,7 +39,7 @@ export interface ContainerBlock {
 // also keeps a setext underline (`===`) from being mistaken for a tab.
 export const ADMONITION_MARKER =
   /^(!!!|\?\?\?\+?)[ \t]*([\w-]+(?:[ \t]+[\w-]+)*)(?:[ \t]+"(.*?)")?[ \t]*$/;
-const TAB = /^(===[+!]{0,2})[ \t]+"(.*?)"[ \t]*$/;
+export const TAB_MARKER = /^(===[+!]{0,2})[ \t]+"(.*?)"[ \t]*$/;
 const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
 const QUOTE_MARK = /^[ \t]*> ?/;
@@ -221,7 +221,7 @@ function parseHeader(
       ...(admonition[3] === undefined ? {} : { title: admonition[3] }),
     };
   }
-  const tab = TAB.exec(content);
+  const tab = TAB_MARKER.exec(content);
   if (tab?.[1] && tab[2] !== undefined) {
     return { kind: "tab", marker: tab[1], title: tab[2] };
   }

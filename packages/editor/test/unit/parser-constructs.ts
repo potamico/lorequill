@@ -21,6 +21,7 @@ const EDITOR_KINDS: Readonly<Record<string, string>> = {
   FencedCode: "fenced code",
   Table: "table",
   Admonition: "admonition",
+  ContentTab: "tab",
 };
 
 const PREVIEW_KINDS: Readonly<Record<string, string>> = {
@@ -77,8 +78,8 @@ function previewConstructs(text: string): Construct[] {
       found.push({ kind: "fenced code", from, to });
     } else if (node.type === "listItem" && typeof node.checked === "boolean") {
       found.push({ kind: `task ${node.checked ? "done" : "open"}`, from, to });
-    } else if (node.type === "container" && node.kind !== "tab") {
-      found.push({ kind: "admonition", from, to });
+    } else if (node.type === "container") {
+      found.push({ kind: node.kind === "tab" ? "tab" : "admonition", from, to });
     }
     if ("children" in node) {
       node.children.forEach(visit);
