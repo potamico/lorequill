@@ -1,6 +1,7 @@
 import type { Nodes } from "mdast";
 import { describe, expect, it } from "vitest";
 import { extractHeadings, extractLinks, parseMarkdown, type MarkdownLink } from "../../src";
+import { findContainers } from "../../src/containers";
 
 function links(markdown: string): MarkdownLink[] {
   return extractLinks(parseMarkdown(markdown));
@@ -281,9 +282,17 @@ describe("Material for MkDocs containers", () => {
       expect(extractHeadings(document)).toMatchObject([{ text: "Inside" }]);
     });
 
-    it("parses very deeply nested quotes", () => {
-      const marks = "> ".repeat(5000);
-      expect(() => parseMarkdown(`${marks}!!! note\n${marks}    x\n`)).not.toThrow();
+    it("stops looking for containers 100 quotes deep", () => {
+      // Deeper quotes are not scanned, so that no text can exhaust the call stack. micromark
+      // itself reaches the limit of the call stack at a few thousand quotes, depending on the
+      // platform, so the limit is checked directly.
+      const nested = (depth: number): string => {
+        const marks = "> ".repeat(depth);
+        return `${marks}!!! note\n${marks}    x\n`;
+      };
+      expect(findContainers(nested(100))).toHaveLength(1);
+      expect(findContainers(nested(101))).toEqual([]);
+      expect(() => parseMarkdown(nested(1000))).not.toThrow();
     });
 
     it("keeps reference links of the quote outside the container", () => {
