@@ -1,5 +1,6 @@
 import { PROFILE_RELATIVE_PATH } from "@lorequill/profile";
 import * as vscode from "vscode";
+import type { DisposableLike } from "../core/disposable";
 import type { Translate } from "../core/i18n";
 import type { FolderRegistry } from "../folders/folder-registry";
 import { createPage, NEW_PAGE_COMMAND } from "./new-page-command";
@@ -16,7 +17,7 @@ export interface PagesFeature {
  * the context key that tells the editor-title switch which files are pages.
  */
 export function registerPages(
-  subscriptions: vscode.Disposable[],
+  subscriptions: DisposableLike[],
   registry: FolderRegistry,
   translate: Translate,
 ): PagesFeature {
