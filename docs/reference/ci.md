@@ -9,6 +9,10 @@ commands, and has no network access of its own, so it is safe on pull request ch
 is a single committed bundle, `action/dist/index.cjs`; `action/dist/THIRD_PARTY_NOTICES.txt`
 lists the bundled dependencies and their licenses.
 
+The site build stays a separate step of your CI. Run it with `mkdocs build --strict`, so that
+MkDocs also fails on what Lorequill does not check, such as pages missing from the navigation
+([user guide](../user-guide.md#pages-missing-from-the-navigation)).
+
 ## Usage
 
 Pin the Action to a full commit SHA of a Lorequill release, never to a branch or a movable tag,
