@@ -8,6 +8,7 @@ export {
   type FrontMatterFieldResult,
   type FrontMatterReadResult,
 } from "./read";
+export { realPathInside, relativeInside, type PathApi } from "./paths";
 export { EMPTY_SLUG_FALLBACK, MAX_SLUG_LENGTH, proposeFilename, slugifyTitle } from "./slug";
 export { applyTextEdits, type TextEdit } from "./text-edit";
 export {

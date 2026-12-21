@@ -1,5 +1,6 @@
 import * as assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import {
@@ -410,6 +411,28 @@ suite("Page editor", () => {
     }
     await new Promise((resolve) => setTimeout(resolve, 300));
     assert.equal(api.editorSessions().length, open);
+  });
+
+  test("does not open a link target that a symbolic link leads outside", async function () {
+    const outside = await mkdtemp(path.join(tmpdir(), "lorequill-outside-"));
+    const link = fileUri("docs", "escape.md").fsPath;
+    try {
+      await writeFile(path.join(outside, "secret.md"), "# Secret\n");
+      try {
+        await symlink(path.join(outside, "secret.md"), link);
+      } catch {
+        // Creating symbolic links needs a privilege on Windows.
+        this.skip();
+      }
+      const session = await openInPageEditor(api, fileUri("docs", "links.md"));
+      const open = api.editorSessions().length;
+      await session.receive({ type: "openLink", target: "escape.md" });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      assert.equal(api.editorSessions().length, open);
+    } finally {
+      await rm(link, { force: true });
+      await rm(outside, { recursive: true, force: true });
+    }
   });
 
   test("ignores unknown toolbar actions", async () => {

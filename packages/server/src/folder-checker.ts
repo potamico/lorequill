@@ -1,4 +1,4 @@
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 import {
   createFileSystemSnapshot,
   createRunCache,
@@ -8,6 +8,7 @@ import {
   type Finding,
   type RunCache,
 } from "@lorequill/checks";
+import { relativeInside } from "@lorequill/markdown";
 import { loadProfile, type Profile } from "@lorequill/profile";
 import { DiagnosticSeverity, type Diagnostic } from "vscode-languageserver";
 import { URI } from "vscode-uri";
@@ -74,8 +75,8 @@ export class FolderChecker {
 
   /** Whether a file path belongs to this folder. */
   contains(fsPath: string): boolean {
-    const fromFolder = relative(this.folderPath, fsPath);
-    return fromFolder !== "" && !fromFolder.startsWith(`..${sep}`) && fromFolder !== "..";
+    const fromFolder = relativeInside(this.folderPath, fsPath);
+    return fromFolder !== undefined && fromFolder !== "";
   }
 
   /** Schedules a check after the debounce time, replacing a pending one. */
@@ -115,11 +116,11 @@ export class FolderChecker {
     const versions = new Map<string, number>();
     for (const document of this.host.openDocuments()) {
       const path = URI.parse(document.uri).fsPath;
-      const fromRoot = relative(contentRoot, path);
-      if (fromRoot === "" || fromRoot.startsWith("..") || fromRoot.includes(":")) {
+      const fromRoot = relativeInside(contentRoot, path);
+      if (fromRoot === undefined || fromRoot === "") {
         continue;
       }
-      overrides.set(fromRoot.split(sep).join("/"), document.text);
+      overrides.set(fromRoot, document.text);
       versions.set(document.uri, document.version);
     }
 

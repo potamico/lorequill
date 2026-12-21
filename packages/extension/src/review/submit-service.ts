@@ -210,7 +210,11 @@ export class SubmitService {
   }
 
   private gitHubHost(remote: RemoteFacts): ReviewHost | undefined {
-    const enterprise = vscode.workspace.getConfiguration("github-enterprise").get<string>("uri");
+    // Only the user's own setting: a workspace's settings come with the repository and must not
+    // choose the server that receives the sign-in and the pull request.
+    const enterprise = vscode.workspace
+      .getConfiguration("github-enterprise")
+      .inspect<string>("uri")?.globalValue;
     const target = gitHubTargetFor(remote.url, enterprise);
     if (!target) {
       return undefined;

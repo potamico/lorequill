@@ -1,5 +1,5 @@
 import { realpath } from "node:fs/promises";
-import { isAbsolute, relative, sep } from "node:path";
+import { relativeInside } from "@lorequill/markdown";
 import { GitBinary, GitError } from "./git-process";
 import { computeTreeId, type ObjectFormat, type TreeFile } from "./tree-id";
 
@@ -138,14 +138,7 @@ export async function contentPrefix(
   contentRoot: string,
 ): Promise<string | undefined> {
   const [root, content] = await Promise.all([realpath(repositoryRoot), realpath(contentRoot)]);
-  const path = relative(root, content);
-  if (path === "") {
-    return "";
-  }
-  if (isAbsolute(path) || path === ".." || path.startsWith(`..${sep}`)) {
-    return undefined;
-  }
-  return path.split(sep).join("/");
+  return relativeInside(root, content);
 }
 
 /**

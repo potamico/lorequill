@@ -1,7 +1,7 @@
 import { lstat, mkdir, realpath, stat, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import { parseProfile, PROFILE_RELATIVE_PATH } from "@lorequill/profile";
-import { relativeInside } from "./paths";
+import { relativeInside } from "@lorequill/markdown";
 
 /** Why a directory cannot be the content root of a new profile. */
 export type NewContentRootProblem = "invalid" | "missing" | "outside";

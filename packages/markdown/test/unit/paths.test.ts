@@ -1,6 +1,8 @@
-import { posix, win32 } from "node:path";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, posix, win32 } from "node:path";
 import { describe, expect, it } from "vitest";
-import { relativeInside } from "../../src/core/paths";
+import { realPathInside, relativeInside } from "../../src/paths";
 
 describe("relativeInside", () => {
   it("gives the POSIX path inside the root, and an empty path for the root", () => {
@@ -25,5 +27,32 @@ describe("relativeInside", () => {
     expect(relativeInside("c:\\Repo\\Docs", "C:\\repo\\docs\\a.md", win32)).toBe("a.md");
     expect(relativeInside("C:\\repo\\docs", "D:\\repo\\docs\\a.md", win32)).toBeUndefined();
     expect(relativeInside("C:\\repo\\docs", "C:\\repo\\a.md", win32)).toBeUndefined();
+  });
+});
+
+describe("realPathInside", () => {
+  it("follows symbolic links, so a link cannot lead outside", async () => {
+    const base = await mkdtemp(join(tmpdir(), "lorequill-paths-"));
+    try {
+      await mkdir(join(base, "root"));
+      await writeFile(join(base, "root", "page.md"), "");
+      await writeFile(join(base, "outside.md"), "");
+      expect(await realPathInside(join(base, "root"), join(base, "root", "page.md"))).toBe(
+        "page.md",
+      );
+      try {
+        await symlink(join(base, "outside.md"), join(base, "root", "link.md"));
+      } catch {
+        return; // Creating symbolic links needs a privilege on Windows.
+      }
+      expect(
+        await realPathInside(join(base, "root"), join(base, "root", "link.md")),
+      ).toBeUndefined();
+      expect(
+        await realPathInside(join(base, "root"), join(base, "root", "missing.md")),
+      ).toBeUndefined();
+    } finally {
+      await rm(base, { recursive: true, force: true });
+    }
   });
 });
