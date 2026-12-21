@@ -84,6 +84,12 @@ npm install
 `npm install` installs all workspace dependencies and honors the committed `package-lock.json`.
 Dependency versions are pinned exactly (`save-exact=true` in `.npmrc`).
 
+For the webview tests, install Chromium once (see [Testing layout](#testing-layout)):
+
+```bash
+npx playwright install chromium
+```
+
 esbuild is the only dependency with an install script. It is explicitly approved through the
 `allowScripts` entry in the root `package.json`. After installing, the root `postinstall` script
 applies the patches in `patches/` with `patch-package` (see the dependency policy).
@@ -124,21 +130,22 @@ get what they need from the others as parameters or callbacks.
 
 Run these from the repository root.
 
-| Command                    | Purpose                                                                                       |
-| -------------------------- | --------------------------------------------------------------------------------------------- |
-| `npm run build`            | Bundle the extension, the CLI, and the Action (`action/dist`) with esbuild                    |
-| `npm run typecheck`        | Type-check all sources and tests (strict mode)                                                |
-| `npm run lint`             | Run ESLint (type-aware rules)                                                                 |
-| `npm run format:check`     | Check formatting with Prettier                                                                |
-| `npm run format`           | Apply Prettier formatting                                                                     |
-| `npm run test:unit`        | Run Vitest unit and fixture tests                                                             |
-| `npm run test:coverage`    | Run the unit tests and report which code they reach, per directory                            |
-| `npm run test:integration` | Build, then run VS Code extension-host tests with `@vscode/test-electron`                     |
-| `npm run test:webview`     | Run the editor webview tests in Chromium with Playwright (after `npm run build`)              |
-| `npm test`                 | Run unit tests, then integration tests                                                        |
-| `npm run verify`           | Typecheck, lint, format check, build, and unit tests (no VS Code needed)                      |
-| `npm run package`          | Build and verify the VSIX in `dist/` (see [`release.md`](release.md))                         |
-| `npm run screenshots`      | Build and take the screenshot of the Marketplace page, `packages/extension/images/editor.png` |
+| Command                            | Purpose                                                                                       |
+| ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run build`                    | Bundle the extension, the CLI, and the Action (`action/dist`) with esbuild                    |
+| `npm run typecheck`                | Type-check all sources and tests (strict mode)                                                |
+| `npm run lint`                     | Run ESLint (type-aware rules)                                                                 |
+| `npm run format:check`             | Check formatting with Prettier                                                                |
+| `npm run format`                   | Apply Prettier formatting                                                                     |
+| `npm run test:unit`                | Run Vitest unit and fixture tests                                                             |
+| `npm run test:coverage`            | Run the unit tests and report which code they reach, per directory                            |
+| `npm run test:integration`         | Build, then run VS Code extension-host tests with `@vscode/test-electron`                     |
+| `npm run test:webview`             | Run the editor webview tests in Chromium with Playwright (after `npm run build`)              |
+| `npm test`                         | Run unit tests, then integration tests                                                        |
+| `npm run verify`                   | Typecheck, lint, format check, build, and unit tests (no VS Code needed)                      |
+| `npm run package`                  | Build and verify the VSIX in `dist/` (see [`release.md`](release.md))                         |
+| `npm run set-version -- <version>` | Set the version of a release (see [`release.md`](release.md), step 2)                         |
+| `npm run screenshots`              | Build and take the screenshot of the Marketplace page, `packages/extension/images/editor.png` |
 
 `npm run verify` is the quick pre-commit check and does not need a VS Code download. The integration
 test downloads a stable VS Code build into `packages/extension/.vscode-test/` on first use (about
@@ -177,6 +184,24 @@ terminal, then use **Developer: Reload Window** in the Extension Development Hos
 
 The extension activates when the opened folder contains `.lorequill/config.yaml`, or when one of its
 commands is invoked.
+
+### Debugging the editor webview
+
+The page editor and the Properties view are webviews. To inspect their DOM, styles, and console in
+the Extension Development Host, run **Developer: Open Webview Developer Tools** from the Command
+Palette while the editor is focused. Webview code is in `packages/editor/src/webview/`; rebuild
+and reopen the editor after a change, or use `npm run build:watch` as above. The webview tests
+(`npm run test:webview`) run the same build in Chromium without VS Code.
+
+## Interface strings
+
+Every text that the extension shows comes from a message catalog: `en.ts` and `de-ch.ts` in
+`packages/extension/src/core/i18n/`, and for the manifest (commands, views, settings)
+`package.nls.json` and `package.nls.de.json` in `packages/extension/`. The page editor gets its
+labels from the extension (`EDITOR_LABEL_KEYS` in `packages/editor/src/protocol.ts`). Add every
+new text in English and in Swiss German: no ß, and the author is addressed as _du_.
+`packages/extension/test/unit/i18n.test.ts` fails when a key, a placeholder, or a translation is
+missing or when these rules are broken. Keys are English identifiers, not texts.
 
 ## Language server
 
@@ -398,6 +423,21 @@ git ls-remote https://github.com/actions/checkout 'refs/tags/v7*'
     tracked in [#14](https://github.com/potamico/lorequill/issues/14).
 - TypeScript is pinned to the 6.0 line because `typescript-eslint` does not yet support
   TypeScript 7. Revisit this when `typescript-eslint` adds support.
+
+## Network access
+
+Behind a proxy or firewall, these hosts are needed (HTTPS):
+
+| Host                                                                    | For                                                       |
+| ----------------------------------------------------------------------- | --------------------------------------------------------- |
+| `registry.npmjs.org`                                                    | `npm install`, `npm ci`                                   |
+| `update.code.visualstudio.com` and the download servers it redirects to | VS Code for the integration tests (first run)             |
+| `cdn.playwright.dev`, `storage.googleapis.com`                          | Chromium for the webview tests (`npx playwright install`) |
+| `pypi.org`, `files.pythonhosted.org`                                    | Python packages for the documentation site and fixtures   |
+| `api.github.com`, `github.com`                                          | `gh`, Git, and the end-to-end test                        |
+| `tuf-repo-cdn.sigstore.dev`, `tuf-repo.github.com`                      | `gh attestation verify` ([release](release.md))           |
+
+`npm run verify` needs none of them once `npm install` has run.
 
 ## Troubleshooting
 

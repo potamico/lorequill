@@ -26,7 +26,8 @@
     "test:e2e:github": "vitest run --config vitest.e2e.config.mts",
     "test:webview": "playwright test",
     "package": "npm run package -w vscode-lorequill",
-    "screenshots": "npm run build && playwright test -c playwright.screenshots.config.mts"
+    "screenshots": "npm run build && playwright test -c playwright.screenshots.config.mts",
+    "set-version": "node scripts/set-version.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

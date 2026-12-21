@@ -32,16 +32,19 @@ that it was built from the tagged commit of this repository (see [Verifying a VS
 ## Steps
 
 1. **Choose the version.** Semantic versioning; `0.x` until the MVP acceptance (specification §17).
-2. **Bump every package to it**, from a clean `main`:
+2. **Set the version**, on a branch from a clean `main`:
 
    ```bash
-   npm version <version> --no-git-tag-version --workspaces --include-workspace-root
+   npm run set-version -- <version>                    # dated today
+   npm run set-version -- <version> --date YYYY-MM-DD  # the day you will push the tag
    ```
 
-   Update the internal dependency versions (`"@lorequill/*": "<version>"`) in the package
-   manifests, run `npm install` to refresh `package-lock.json`, and move the entries under
-   `[Unreleased]` in `CHANGELOG.md` to a new section for the version, with the release date and
-   the compare links. A unit test fails if the packages do not share one version.
+   `scripts/set-version.mjs` sets the version of every package and of their dependencies on each
+   other, refreshes `package-lock.json` (without downloading or running anything), sets
+   `engine_version` in the examples of `docs/user-guide.md` and `docs/reference/ci.md`, and moves
+   the entries under `[Unreleased]` in `CHANGELOG.md` into a section for the version with its
+   compare link. It refuses a version without changelog entries and changes no file then. Review
+   the diff. A unit test fails if the packages do not share one version.
 
 3. **Verify and build** on a clean checkout, as a check before tagging (the release VSIX itself is
    built by the workflow `release.yml` in step 7):
@@ -95,6 +98,11 @@ that it was built from the tagged commit of this repository (see [Verifying a VS
    gh release download v<version> --repo potamico/lorequill --pattern '*.vsix'
    gh attestation verify vscode-lorequill-<version>.vsix --repo potamico/lorequill
    ```
+
+   `gh` loads the Sigstore trust roots from `tuf-repo-cdn.sigstore.dev` and
+   `tuf-repo.github.com`. Behind a proxy that blocks them, it fails with _no valid Sigstore
+   verifiers could be initialized_; allow both hosts, or verify on another machine. `publish.yml`
+   verifies the attestation again on GitHub.
 
 9. **Publish the extension.** Publishing the GitHub release starts the workflow `publish.yml`
    (drafts and pre-releases do not). It downloads the VSIX from the release, checks it against

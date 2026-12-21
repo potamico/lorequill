@@ -30,8 +30,12 @@ Follow the [development guide](docs/development.md). In short:
 
 ```bash
 npm install
+npx playwright install chromium   # once, for the webview tests
 npm run verify
 ```
+
+[F5 in VS Code](docs/development.md#running-the-extension-in-an-extension-development-host) starts
+the extension with a demo workspace.
 
 ## Conventions
 
@@ -43,6 +47,11 @@ npm run verify
 - Format with Prettier and lint with ESLint. `npm run verify` must pass.
 - Add or update automated tests for every behavior change. Unit and fixture tests use Vitest;
   tests that need VS Code use `@vscode/test-electron`.
+- Write every interface text in English and Swiss German
+  ([interface strings](docs/development.md#interface-strings)).
+- Add an entry for every change that users notice to `CHANGELOG.md` under `[Unreleased]`, in the
+  sections of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (Added, Changed, Fixed,
+  Security). The release moves them into its section.
 - Do not add telemetry, hidden network calls, or logging of page content or credentials.
 - Follow the safety invariants in the specification: native save semantics, no implicit Git
   operations, path containment, and data-only profiles.
@@ -62,7 +71,9 @@ docs: clarify development setup
 
 1. Fork the repository and create a topic branch from `main`.
 2. Keep each pull request focused on one concern.
-3. Run `npm run verify`, and `npm run test:integration` if you changed extension behavior.
+3. Run `npm run verify`. Also run `npm run test:webview` if you changed the page editor or the
+   Properties view, and `npm run test:integration` if you changed extension behavior. CI runs
+   them all; `verify` and the integration tests on Linux, Windows, and macOS.
 4. Describe what changed and why, link the related issue, and list the
    specification sections involved.
 5. Be ready to iterate on review feedback.
