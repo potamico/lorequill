@@ -17,6 +17,7 @@ export interface EditorFeature {
 /** Commands that the page editor forwards to its webview. */
 const WEBVIEW_COMMANDS = {
   "lorequill.editor.find": "find",
+  "lorequill.editor.insertAdmonition": "insertAdmonition",
   "lorequill.editor.replace": "replace",
   "lorequill.editor.viewEdit": "viewEdit",
   "lorequill.editor.viewBoth": "viewBoth",

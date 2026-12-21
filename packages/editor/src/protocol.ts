@@ -43,6 +43,18 @@ export const EDITOR_LABEL_KEYS = [
   "numbered",
   "task",
   "quote",
+  "admonition",
+  "admonitionNote",
+  "admonitionTip",
+  "admonitionInfo",
+  "admonitionWarning",
+  "admonitionDanger",
+  "admonitionExample",
+  "admonitionCollapsible",
+  "contentTabs",
+  "contentTab1",
+  "contentTab2",
+  "containerText",
   "codeBlock",
   "link",
   "table",
@@ -109,9 +121,17 @@ export const TABLE_COMMANDS = [
 ] as const;
 export type TableCommand = (typeof TABLE_COMMANDS)[number];
 export type EditorCommand =
-  "find" | "replace" | "viewEdit" | "viewBoth" | "viewPreview" | "insertLink" | TableCommand;
+  | "find"
+  | "replace"
+  | "viewEdit"
+  | "viewBoth"
+  | "viewPreview"
+  | "insertLink"
+  | "insertAdmonition"
+  | TableCommand;
 const EDITOR_COMMANDS: readonly string[] = [
   "insertLink",
+  "insertAdmonition",
   "find",
   "replace",
   "viewEdit",

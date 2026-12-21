@@ -25,6 +25,8 @@ export interface HostMessageTargets {
   /** The labels have arrived; called before the document is shown. */
   labelsArrived(labels: EditorLabels): void;
   showManaged(managed: boolean): void;
+  /** Opens the toolbar's menu of admonitions and content tabs. */
+  openAdmonitionMenu(): void;
 }
 
 function previewContext(page: PageLocation | undefined): PreviewContext {
@@ -84,7 +86,8 @@ export function handleHostMessage(message: HostMessage, targets: HostMessageTarg
   }
 }
 
-function runCommand(command: EditorCommand, { actions, modes }: HostMessageTargets): void {
+function runCommand(command: EditorCommand, targets: HostMessageTargets): void {
+  const { actions, modes } = targets;
   if (isTableCommand(command)) {
     actions.runTableCommand(command);
     return;
@@ -92,6 +95,9 @@ function runCommand(command: EditorCommand, { actions, modes }: HostMessageTarge
   switch (command) {
     case "insertLink":
       actions.requestInsertLink();
+      break;
+    case "insertAdmonition":
+      targets.openAdmonitionMenu();
       break;
     case "viewEdit":
       modes.choose("edit");

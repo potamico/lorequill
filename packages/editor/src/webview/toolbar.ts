@@ -1,10 +1,14 @@
 import type { EditorView } from "@codemirror/view";
 import {
+  ADMONITION_TYPES,
+  insertAdmonition,
+  insertContentTabs,
   insertHorizontalRule,
   insertTable,
   toggleBlock,
   toggleCodeBlock,
   toggleInline,
+  type AdmonitionType,
   type BlockFormat,
   type InlineFormat,
 } from "../formatting";
@@ -12,6 +16,7 @@ import type { EditorLabelKey, EditorLabels, HostAction, TableCommand } from "../
 import type { EditCommand } from "../table-commands";
 import { inTable } from "../table-edit";
 import { VIEW_MODES, type ViewMode } from "../view-mode";
+import { PopupMenu } from "./popup-menu";
 import { TableMenu } from "./table-menu";
 import type { ViewState } from "./view-modes";
 
@@ -68,6 +73,15 @@ function makeGroup(buttons: readonly HTMLButtonElement[], name?: string): HTMLEl
   return group;
 }
 
+const ADMONITION_LABELS: Readonly<Record<AdmonitionType, EditorLabelKey>> = {
+  note: "admonitionNote",
+  tip: "admonitionTip",
+  info: "admonitionInfo",
+  warning: "admonitionWarning",
+  danger: "admonitionDanger",
+  example: "admonitionExample",
+};
+
 const MODE_LABELS: Readonly<Record<ViewMode, EditorLabelKey>> = {
   edit: "viewEdit",
   both: "viewBoth",
@@ -83,6 +97,8 @@ export class Toolbar {
   /** Check Pages, Commit, and Submit: shown only for a page of a folder with a ready profile. */
   private readonly managed: readonly HTMLButtonElement[];
   private readonly tableMenu: TableMenu;
+  private readonly admonition: HTMLButtonElement;
+  private readonly admonitionMenu: PopupMenu;
 
   constructor(
     element: HTMLElement,
@@ -100,7 +116,17 @@ export class Toolbar {
     this.tableMenu = new TableMenu(view, texts, table, (command) => {
       actions.runTableCommand(command);
     });
-    const formatting = this.formattingGroups(table);
+    this.admonition = this.button({
+      label: "admonition",
+      icon: "info",
+      run: () => {
+        this.toggleAdmonitionMenu();
+      },
+    });
+    this.admonition.setAttribute("aria-haspopup", "menu");
+    this.admonition.setAttribute("aria-expanded", "false");
+    this.admonitionMenu = new PopupMenu(view, this.admonition);
+    const formatting = this.formattingGroups(table, this.admonition);
     this.editing = formatting.flat();
     this.source = this.button({
       label: "source",
@@ -157,6 +183,49 @@ export class Toolbar {
     this.tableMenu.updateButton();
   }
 
+  /**
+   * Opens the menu of Material containers: admonitions, a collapsible block, and content tabs
+   * (#71). Does nothing while the button is disabled, as in `Preview`.
+   */
+  openAdmonitionMenu(): void {
+    if (this.admonition.disabled) {
+      return;
+    }
+    const { texts, actions } = this;
+    const placeholder = texts.containerText;
+    const item = (text: string, command: EditCommand) => ({
+      text,
+      run: () => {
+        actions.format(command);
+      },
+    });
+    this.tableMenu.close();
+    this.admonitionMenu.open(texts.admonition, [
+      ADMONITION_TYPES.map((type) =>
+        item(texts[ADMONITION_LABELS[type]], (state) =>
+          insertAdmonition(state, type, { placeholder }),
+        ),
+      ),
+      [
+        item(texts.admonitionCollapsible, (state) =>
+          insertAdmonition(state, "note", { collapsible: true, placeholder }),
+        ),
+        item(texts.contentTabs, (state) =>
+          insertContentTabs(state, [texts.contentTab1, texts.contentTab2], placeholder),
+        ),
+      ],
+    ]);
+  }
+
+  private toggleAdmonitionMenu(): void {
+    if (this.admonitionMenu.isOpen) {
+      this.admonitionMenu.close();
+      this.view.focus();
+    } else {
+      this.openAdmonitionMenu();
+    }
+  }
+
   /** In a table, the button opens the table tools; elsewhere it inserts a table. */
   private useTableButton(): void {
     const { texts } = this;
@@ -170,7 +239,10 @@ export class Toolbar {
     }
   }
 
-  private formattingGroups(table: HTMLButtonElement): readonly (readonly HTMLButtonElement[])[] {
+  private formattingGroups(
+    table: HTMLButtonElement,
+    admonition: HTMLButtonElement,
+  ): readonly (readonly HTMLButtonElement[])[] {
     const inline = (label: InlineFormat & EditorLabelKey, icon: string): HTMLButtonElement =>
       this.formatButton({ label, icon }, (state) => toggleInline(state, label));
     const block = (
@@ -200,6 +272,7 @@ export class Toolbar {
         inline("code", "code"),
         this.formatButton({ label: "codeBlock", icon: "file-code" }, toggleCodeBlock),
         block("quote", { icon: "quote" }),
+        admonition,
       ],
       [
         block("bullet", { icon: "list-unordered" }),

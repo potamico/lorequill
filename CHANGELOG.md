@@ -7,6 +7,17 @@ the check engine, the CLI, and the GitHub Action. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Insert admonition or tabs** in the toolbar of the page editor and in the command palette
+  inserts a Material for MkDocs admonition, a collapsible block, or two content tabs, with the
+  selected lines as content (#71).
+
+### Fixed
+
+- A horizontal rule or table inserted on an empty line right below text is now kept apart from it
+  by a blank line. A horizontal rule there turned the text above into a heading.
+
 ## [0.5.1] - 2026-12-21
 
 ### Added

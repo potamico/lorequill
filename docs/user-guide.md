@@ -208,6 +208,11 @@ editors (**Open in Lorequill Editor** / **Open as Text**).
 - **Formatting.** The toolbar and the usual shortcuts format the selection: bold, italic, headings,
   lists, tasks, quotes, code, tables, and links. Enter continues a list, Tab and Shift+Tab indent
   list items, and brackets and backticks close automatically.
+- **Admonitions and tabs.** The toolbar button **Insert admonition or tabs**, also in the command
+  palette, inserts a Material for MkDocs admonition (note, tip, info, warning, danger, or example),
+  a collapsible block, or two content tabs, with the right indentation. Selected lines become the
+  content; without a selection, a placeholder text is selected so you can type over it. To give
+  an admonition a title, add it in quotes after the type: `!!! tip "Before you start"`.
 - **Tables** are edited as a grid. Click a cell and type; the cell shows its Markdown, such as
   `**bold**`, while you edit it. Tab and Shift+Tab move between cells, Tab in the last cell adds a
   row, Enter adds a row below, and Enter in an empty last row ends the table. The arrow keys move

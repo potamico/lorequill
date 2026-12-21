@@ -2,6 +2,7 @@ import {
   EditorSelection,
   type ChangeSpec,
   type EditorState,
+  type Line,
   type TransactionSpec,
 } from "@codemirror/state";
 
@@ -276,13 +277,26 @@ export function toggleCodeBlock(state: EditorState): TransactionSpec {
 }
 
 /** Inserts a block on its own line at the cursor: a horizontal rule or a table template. */
+/**
+ * Where a block goes for a cursor on `line`, and the line breaks that keep it apart from the text
+ * above: on an empty line, at that line; after text, below it. A block right below text would
+ * join it, and `---` would turn it into a heading.
+ */
+function blockPlace(state: EditorState, line: Line): { at: number; before: string } {
+  const lineBreak = state.lineBreak;
+  if (line.text.trim() !== "") {
+    return { at: line.to, before: lineBreak + lineBreak };
+  }
+  const above = line.number > 1 ? state.doc.line(line.number - 1).text : "";
+  return { at: line.from, before: above.trim() === "" ? "" : lineBreak };
+}
+
 function insertBlock(state: EditorState, block: string): TransactionSpec {
   const range = state.selection.main;
   const line = state.doc.lineAt(range.head);
   const lineBreak = state.lineBreak;
-  const before = line.text.trim() === "" ? "" : lineBreak + lineBreak;
+  const { at, before } = blockPlace(state, line);
   const insert = `${before}${block}${lineBreak}`;
-  const at = line.text.trim() === "" ? line.from : line.to;
   return {
     changes: { from: at, insert },
     // Lengths in CodeMirror count every line break as one character, also for CRLF documents.
@@ -309,6 +323,107 @@ export function insertTable(
       state.lineBreak,
     ),
   );
+}
+
+/** The admonition types that Insert Admonition offers, in the order of its menu. */
+export const ADMONITION_TYPES = ["note", "tip", "info", "warning", "danger", "example"] as const;
+export type AdmonitionType = (typeof ADMONITION_TYPES)[number];
+
+/** The indentation of a container's body in Material for MkDocs. */
+const BODY_INDENT = "    ";
+
+/**
+ * Inserts a Material for MkDocs container. With a selection, its lines become the body of the
+ * first part, indented below `header`; without one, `placeholder` is the body and is selected.
+ * `rest` follows the first part, for the further tabs of a tab group. Blank lines keep the
+ * container apart from the text around it.
+ */
+function insertContainer(
+  state: EditorState,
+  header: string,
+  placeholder: string,
+  { gap, rest = [] }: { readonly gap: boolean; readonly rest?: readonly string[] },
+): TransactionSpec {
+  const lineBreak = state.lineBreak;
+  const range = state.selection.main;
+  const headerLines = gap ? [header, ""] : [header];
+  const blank = (number: number): boolean =>
+    number < 1 || number > state.doc.lines || state.doc.line(number).text.trim() === "";
+  if (range.empty) {
+    const { at, before } = blockPlace(state, state.doc.lineAt(range.head));
+    const start = `${before}${[...headerLines, BODY_INDENT].join(lineBreak)}`;
+    const tail = rest.map((restLine) => `${lineBreak}${restLine}`).join("");
+    const insert = `${start}${placeholder}${tail}${lineBreak}`;
+    const from = at + state.toText(start).length;
+    return {
+      changes: { from: at, insert },
+      selection: EditorSelection.range(from, from + placeholder.length),
+      userEvent: "input.format",
+    };
+  }
+  const first = state.doc.lineAt(range.from);
+  let last = state.doc.lineAt(range.to);
+  // A selection that ends at the start of a line does not take that line.
+  if (range.to === last.from && last.number > first.number) {
+    last = state.doc.line(last.number - 1);
+  }
+  // Selected lines that are indented, as in a list item, keep their place.
+  const base = /^\s*/.exec(first.text)?.[0] ?? "";
+  const body: string[] = [];
+  for (let number = first.number; number <= last.number; number++) {
+    const text = state.doc.line(number).text;
+    body.push(
+      text.trim() === ""
+        ? ""
+        : `${base}${BODY_INDENT}${text.startsWith(base) ? text.slice(base.length) : text.trimStart()}`,
+    );
+  }
+  const lines = [
+    ...(blank(first.number - 1) ? [] : [""]),
+    ...headerLines.map((line) => (line === "" ? "" : `${base}${line}`)),
+    ...body,
+    ...rest.map((line) => (line === "" ? "" : `${base}${line}`)),
+    ...(blank(last.number + 1) ? [] : [""]),
+  ];
+  const insert = lines.join(lineBreak);
+  return {
+    changes: { from: first.from, to: last.to, insert },
+    selection: EditorSelection.cursor(first.from + state.toText(insert).length),
+    userEvent: "input.format",
+  };
+}
+
+/**
+ * Inserts an admonition such as `!!! note`, or a collapsible block (`??? note`), around the
+ * selected lines; without a selection, with `placeholder` selected as its text.
+ */
+export function insertAdmonition(
+  state: EditorState,
+  type: AdmonitionType,
+  {
+    collapsible = false,
+    placeholder = "Text",
+  }: { collapsible?: boolean; placeholder?: string } = {},
+): TransactionSpec {
+  return insertContainer(state, `${collapsible ? "???" : "!!!"} ${type}`, placeholder, {
+    gap: false,
+  });
+}
+
+/**
+ * Inserts a group of two content tabs (`=== "Tab 1"`); the selected lines become the content of
+ * the first tab. Labels are quoted, so a double quote in one is replaced by a single quote.
+ */
+export function insertContentTabs(
+  state: EditorState,
+  labels: readonly [string, string] = ["Tab 1", "Tab 2"],
+  placeholder = "Text",
+): TransactionSpec {
+  const [first, second] = labels.map((label) => `=== "${label.replace(/"/g, "'")}"`);
+  return insertContainer(state, first ?? "", placeholder, {
+    gap: true,
+    rest: ["", second ?? "", "", `${BODY_INDENT}${placeholder}`],
+  });
 }
 
 /**
