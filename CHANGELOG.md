@@ -13,6 +13,8 @@ the check engine, the CLI, and the GitHub Action. The format follows
 
 ### Fixed
 
+- A Git hook or credential helper that hangs no longer keeps **Commit** or another Git action
+  waiting past its time limit.
 - Unsaved changes to a page whose file name starts with two dots, such as `..notes.md`, are now
   checked, and on Windows, a file on another drive no longer counts as part of a workspace folder.
 

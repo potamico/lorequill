@@ -89,10 +89,19 @@ export class GitBinary {
       const chunks: Buffer[] = [];
       let size = 0;
       let stderr = "";
-      let failure: GitError | undefined;
+      let settled = false;
+      // Settles at once: a process that Git started, such as a hook or a credential helper,
+      // can keep the output pipes open after Git itself was killed.
       const stop = (error: GitError): void => {
-        failure ??= error;
+        if (settled) {
+          return;
+        }
+        settled = true;
+        signal.removeEventListener("abort", onAbort);
         child.kill();
+        child.stdout.destroy();
+        child.stderr.destroy();
+        reject(error);
       };
       const onAbort = (): void => {
         stop(new GitError("Git command cancelled.", args));
@@ -116,12 +125,12 @@ export class GitBinary {
         stop(new GitError(`Git could not be started: ${error.message}`, args));
       });
       child.on("close", (code) => {
-        signal.removeEventListener("abort", onAbort);
-        if (failure) {
-          reject(failure);
-        } else {
-          resolve({ exitCode: code ?? -1, stdout: Buffer.concat(chunks), stderr });
+        if (settled) {
+          return;
         }
+        settled = true;
+        signal.removeEventListener("abort", onAbort);
+        resolve({ exitCode: code ?? -1, stdout: Buffer.concat(chunks), stderr });
       });
       if (child.stdin) {
         child.stdin.on("error", () => {

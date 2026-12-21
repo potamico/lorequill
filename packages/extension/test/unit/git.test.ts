@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { chmod, mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { GitBinary, gitEnvironment } from "../../src/core/git/git-process";
+import { GitBinary, GitError, gitEnvironment } from "../../src/core/git/git-process";
 import {
   commitsSince,
   contentPrefix,
@@ -469,4 +469,55 @@ describe("resetBranchToRemote", () => {
     );
     // Many Git processes, which are slow on Windows runners.
   }, 30_000);
+});
+
+describe("GitBinary failures", () => {
+  it("reports a Git that cannot be started", async () => {
+    const git = new GitBinary(join(process.cwd(), "no-such-git"), process.cwd());
+    await expect(git.run(["status"])).rejects.toThrow(/could not be started/);
+  });
+
+  it("stops a command whose output exceeds the limit", async () => {
+    const git = new GitBinary("git", process.cwd());
+    await expect(git.run(["--version"], { maxOutputBytes: 1 })).rejects.toThrow(
+      /exceeds its limit/,
+    );
+  });
+
+  it("cancels a command before and after it starts", async () => {
+    const git = new GitBinary("git", process.cwd());
+    await expect(git.run(["--version"], { signal: AbortSignal.abort() })).rejects.toThrow(
+      /cancelled/,
+    );
+    const controller = new AbortController();
+    const running = git.run(["--version"], { signal: controller.signal });
+    controller.abort();
+    await expect(running).rejects.toThrow(/cancelled/);
+  });
+
+  // A stand-in for a Git that hangs: a script that sleeps far longer than the time limit.
+  posixOnly("stops a command at its time limit", async () => {
+    const repo = await repository();
+    const hanging = join(repo.root, "hanging-git");
+    // The shell starts `sleep` as a child, like Git starts a hook, so it keeps the pipes open.
+    await writeFile(hanging, "#!/bin/sh\nsleep 10\n");
+    await chmod(hanging, 0o755);
+    const started = Date.now();
+    await expect(
+      new GitBinary(hanging, repo.root).run(["status"], { timeoutMs: 200 }),
+    ).rejects.toThrow(/cancelled/);
+    expect(Date.now() - started).toBeLessThan(10_000);
+  });
+
+  it("reports a failed command with its exit code and error output", async () => {
+    const repo = await repository();
+    const git = new GitBinary("git", repo.root);
+    const failure = await git
+      .text(["rev-parse", "--verify", "no-such-ref"])
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(GitError);
+    expect((failure as GitError).exitCode).toBe(128);
+    expect((failure as GitError).args).toEqual(["rev-parse", "--verify", "no-such-ref"]);
+    expect((failure as GitError).stderr).not.toBe("");
+  });
 });
