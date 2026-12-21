@@ -133,6 +133,27 @@ the `relative-links` check reports it; drafts may link to each other and to publ
 `content.exclude` only for files that should not be checked at all, such as an archive, and leave
 them out of the site with `exclude_docs`.
 
+### Pages missing from the navigation
+
+Lorequill does not read `mkdocs.yml`: **New Page** does not add the page to the site's `nav`, and
+the checks do not report a page that is missing from it. Without `nav`, MkDocs puts every page in
+the navigation by itself. With `nav`, a page that is not listed is still built, but nobody finds
+it in the menu. MkDocs 1.5 or later reports such pages, and the CI build can fail on them:
+
+```yaml
+# mkdocs.yml
+validation:
+  nav:
+    omitted_files: warn # a page that is not in nav
+    not_found: warn # an entry of nav without a page
+not_in_nav: |
+  /tags.md
+```
+
+Build the site with `mkdocs build --strict` in CI, so a warning fails the build. List pages that
+belong to the site but not to the menu, such as a tag index, in `not_in_nav`; files in
+`exclude_docs` are never reported.
+
 ### Retiring pages
 
 An id identifies one page for good. The `unique-field` check only sees pages that exist, so a
