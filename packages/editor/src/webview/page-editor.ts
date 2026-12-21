@@ -17,6 +17,7 @@ import type { EditCommand } from "../table-commands";
 import { nextCell, previousCell, tableEnter } from "../table-edit";
 import { editorTheme, highlighting, settingsExtension } from "./editor-theme";
 import { type CompletionRequests, linkCompletion } from "./link-completion-source";
+import { imageInput, type ImageInputEvents } from "./image-input";
 import { autoPair } from "./smart-input";
 
 /** Marks transactions that come from the host, so they are not sent back (no echo loop). */
@@ -33,6 +34,8 @@ export interface PageEditorEvents {
   blurred(): void;
   /** Ctrl+click (Cmd+click on macOS) on a link. */
   linkClicked(target: string): void;
+  /** Images were pasted or dropped (#68). */
+  readonly imageInput: ImageInputEvents;
 }
 
 /** The CodeMirror editor of the page: its extensions and the parts that change at runtime. */
@@ -77,6 +80,7 @@ export class PageEditor {
           this.preview.of([]),
           EditorView.contentAttributes.of({ "aria-label": "Markdown" }),
           followLinks(events),
+          imageInput(events.imageInput),
           reportUpdates(events),
         ],
       }),

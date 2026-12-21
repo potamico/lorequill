@@ -65,6 +65,9 @@ export function handleHostMessage(message: HostMessage, targets: HostMessageTarg
     case "insertLink":
       actions.insertChosenLink(message.text, message.destination);
       break;
+    case "insertImages":
+      actions.insertImages(message.images);
+      break;
     case "completions":
       targets.completions.answer(message.id, message.items);
       break;

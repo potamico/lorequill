@@ -56,6 +56,7 @@ export function registerEditor(
     (uri) => contentRootOf(registry, uri),
     links,
     (uri) => isManaged(registry, uri),
+    (uri) => imagesOf(registry, uri),
   );
   const outline = new OutlineTreeProvider(pageEditor);
 
@@ -108,6 +109,16 @@ function contentRootOf(registry: FolderRegistry, uri: vscode.Uri): vscode.Uri | 
     .models()
     .map(({ contentRoot }) => contentRoot)
     .find((root) => root !== undefined && pathInside(root, uri) !== undefined);
+}
+
+/** The profile's `content.images` for a page below the content root of a ready folder. */
+function imagesOf(registry: FolderRegistry, uri: vscode.Uri): string | undefined {
+  const model = registry
+    .models()
+    .find(
+      ({ contentRoot }) => contentRoot !== undefined && pathInside(contentRoot, uri) !== undefined,
+    );
+  return model?.status.kind === "ready" ? model.status.profile.content.images : undefined;
 }
 
 /**

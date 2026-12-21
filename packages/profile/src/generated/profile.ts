@@ -69,6 +69,10 @@ export interface ContentSettings {
    * @maxItems 100
    */
   drafts?: GlobPattern[];
+  /**
+   * Relative POSIX directory inside the repository: no absolute paths, no '..' segments, no drive letters, no backslashes. A single '.' selects the repository root.
+   */
+  images?: string;
 }
 export interface ReviewSettings {
   base_branch: BranchName;

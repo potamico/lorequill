@@ -5,6 +5,7 @@ import {
   insertLink,
   insertAdmonition,
   insertContentTabs,
+  insertImageLinks,
   insertTable,
   toggleBlock,
   toggleCodeBlock,
@@ -168,6 +169,26 @@ describe("code blocks and inserted blocks", () => {
     });
     const result = state.update(insertHorizontalRule(state)).state;
     expect(result.sliceDoc()).toBe("a\r\n\r\n---\r\n");
+  });
+});
+
+describe("image links", () => {
+  const image = (alt: string, destination: string) => ({ alt, destination });
+
+  it("replaces the selection with one image and selects its alt text", () => {
+    expect(
+      run("See [[this]] here", (state) => insertImageLinks(state, [image("Diagram", "a-1.png")])),
+    ).toBe("See ![[[Diagram]]](a-1.png) here");
+  });
+
+  it("puts several images on lines of their own", () => {
+    expect(
+      run("|", (state) => insertImageLinks(state, [image("A", "a-1.png"), image("B", "a-2.png")])),
+    ).toBe("![A](a-1.png)\n\n![B](a-2.png)|");
+  });
+
+  it("does nothing without images", () => {
+    expect(run("|", (state) => insertImageLinks(state, []))).toBeUndefined();
   });
 });
 

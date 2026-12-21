@@ -12,6 +12,10 @@ the check engine, the CLI, and the GitHub Action. The format follows
 - **Insert admonition or tabs** in the toolbar of the page editor and in the command palette
   inserts a Material for MkDocs admonition, a collapsible block, or two content tabs, with the
   selected lines as content (#71).
+- Pasting a screenshot or dropping images into the page editor stores the image next to the page,
+  or in the directory set by the new profile key `content.images`, and inserts its link with the
+  alt text selected. Images dropped from the Explorer that already lie in the content root are
+  linked where they are (#68).
 
 ### Fixed
 

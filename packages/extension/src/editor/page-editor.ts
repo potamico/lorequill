@@ -4,6 +4,8 @@ import {
   type EditorLabels,
   type HostAction,
   type PageLocation,
+  type ImageFile,
+  type ImageLink,
 } from "@lorequill/editor";
 import { posix } from "node:path";
 import { realPathInside, resolveLinkDestination } from "@lorequill/markdown";
@@ -14,6 +16,7 @@ import { readLabels } from "./editor-settings";
 import type { LinkService } from "./link-service";
 import type { DisposableLike } from "../core/disposable";
 import type { Translate } from "../core/i18n";
+import { ImageStore, type ImagePlace } from "./image-store";
 import { findAnchorLine } from "../core/outline";
 import { countWords, readingMinutes } from "../core/page-stats";
 import { pathInside } from "../folders/uri-paths";
@@ -42,6 +45,7 @@ export class PageEditorProvider
   private statsTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly labels: EditorLabels;
+  private readonly images: ImageStore;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -51,8 +55,11 @@ export class PageEditorProvider
     private readonly links?: LinkService,
     /** Whether a file belongs to a folder with a ready profile. */
     readonly isManaged: (uri: vscode.Uri) => boolean = () => false,
+    /** The profile's `content.images` for a page of a ready folder, if it sets one. */
+    private readonly imagesOf: (uri: vscode.Uri) => string | undefined = () => undefined,
   ) {
     this.labels = readLabels(translate);
+    this.images = new ImageStore(translate);
     // Status bar (§8): line and column, words and reading time, and the document save state.
     this.positionItem = vscode.window.createStatusBarItem(
       "lorequill.position",
@@ -315,6 +322,50 @@ export class PageEditorProvider
     if (link) {
       session.post({ type: "insertLink", text: link.text, destination: link.destination });
     }
+  }
+
+  /** Stores pasted or dropped images and lets the webview insert their links (#68). */
+  async insertImages(
+    session: EditorSession,
+    files: readonly ImageFile[],
+    tooLarge: number,
+  ): Promise<void> {
+    const place = this.imagePlace(session.uri);
+    if (place) {
+      this.postImages(session, await this.images.store(place, files, tooLarge));
+    }
+  }
+
+  /** Links or copies images dropped from VS Code's Explorer (#68). */
+  async dropUris(session: EditorSession, uris: readonly string[]): Promise<void> {
+    const place = this.imagePlace(session.uri);
+    if (place) {
+      this.postImages(session, await this.images.link(place, uris));
+    }
+  }
+
+  private postImages(session: EditorSession, images: readonly ImageLink[]): void {
+    if (images.length > 0) {
+      session.post({ type: "insertImages", images });
+    }
+  }
+
+  /**
+   * Where a page's images go: below its content root, or for a plain file below its workspace
+   * folder, or its own directory without one, like the images of the preview.
+   */
+  private imagePlace(uri: vscode.Uri): ImagePlace | undefined {
+    const contentRoot = this.contentRootOf(uri);
+    const root =
+      contentRoot ??
+      vscode.workspace.getWorkspaceFolder(uri)?.uri ??
+      vscode.Uri.joinPath(uri, "..");
+    const pagePath = pathInside(root, uri);
+    if (pagePath === undefined || pagePath === "") {
+      return undefined;
+    }
+    const images = contentRoot ? this.imagesOf(uri) : undefined;
+    return { root, pagePath, ...(images === undefined ? {} : { images }) };
   }
 
   async complete(session: EditorSession, id: number, anchorsOf: string | undefined): Promise<void> {

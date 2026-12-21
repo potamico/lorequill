@@ -91,6 +91,12 @@ export const en = {
     "This workspace is not trusted, so the Lorequill page editor is not available. Use Open as Text, or trust the workspace.",
   "editor.link.notFound": 'The link target "{target}" was not found.',
   "editor.link.anchorNotFound": 'There is no heading with the anchor "#{anchor}".',
+  "editor.image.altPlaceholder": "Image description",
+  "editor.image.tooLarge": "An image larger than {limit} MB was not inserted.",
+  "editor.image.unsupported":
+    "Only PNG, JPEG, GIF, and WebP images can be inserted. Other files were left out.",
+  "editor.image.failed":
+    "An image could not be stored next to the page or in the image directory of the profile.",
   "editor.link.outside":
     'The link target "{target}" leads out of the folder through a symbolic link.',
   "editor.link.unsupported": 'Lorequill cannot open the link "{target}".',

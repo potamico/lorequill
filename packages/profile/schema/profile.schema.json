@@ -94,6 +94,10 @@
           "maxItems": 100,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/globPattern" }
+        },
+        "images": {
+          "description": "Directory relative to the content root where the editor stores pasted and dropped images. A single '.' selects the content root. Without it, an image is stored next to its page.",
+          "$ref": "#/$defs/relativeDirectory"
         }
       }
     },

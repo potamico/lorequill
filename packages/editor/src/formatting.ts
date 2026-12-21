@@ -325,6 +325,33 @@ export function insertTable(
   );
 }
 
+/**
+ * Replaces the selection with image links (#68). One image gets its alt text selected, so the
+ * author can describe it by typing; several go on lines of their own, with the cursor after them.
+ * `alt` and `destination` come escaped and encoded from the host.
+ */
+export function insertImageLinks(
+  state: EditorState,
+  images: readonly { readonly alt: string; readonly destination: string }[],
+): TransactionSpec | undefined {
+  const [first] = images;
+  if (!first) {
+    return undefined;
+  }
+  const range = state.selection.main;
+  const separator = state.lineBreak + state.lineBreak;
+  const insert = images.map(({ alt, destination }) => `![${alt}](${destination})`).join(separator);
+  const selection =
+    images.length === 1
+      ? EditorSelection.range(range.from + 2, range.from + 2 + first.alt.length)
+      : EditorSelection.cursor(range.from + state.toText(insert).length);
+  return {
+    changes: { from: range.from, to: range.to, insert },
+    selection,
+    userEvent: "input.paste",
+  };
+}
+
 /** The admonition types that Insert Admonition offers, in the order of its menu. */
 export const ADMONITION_TYPES = ["note", "tip", "info", "warning", "danger", "example"] as const;
 export type AdmonitionType = (typeof ADMONITION_TYPES)[number];
