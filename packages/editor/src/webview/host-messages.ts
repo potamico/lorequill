@@ -40,6 +40,7 @@ export function handleHostMessage(message: HostMessage, targets: HostMessageTarg
     case "init":
       targets.labelsArrived(message.labels);
       preview.setContext(previewContext(message.page));
+      editor.setImageContext(previewContext(message.page));
       editor.applySettings(message.settings);
       editor.follow(client.init(message.version, message.text));
       modes.restart();
@@ -74,6 +75,7 @@ export function handleHostMessage(message: HostMessage, targets: HostMessageTarg
     case "context":
       targets.showManaged(message.managed);
       preview.setContext(previewContext(message.page));
+      editor.setImageContext(previewContext(message.page));
       preview.schedule();
       break;
     case "command":

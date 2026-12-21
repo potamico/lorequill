@@ -197,6 +197,25 @@ export async function runCommand(target: Page, command: string): Promise<void> {
   await sendToEditor(target, { type: "command", command });
 }
 
+/**
+ * Where the simulated host serves the content root, for images of the page. Like VS Code's
+ * resource URIs it is an `https` URL; Playwright answers it, nothing goes to the network.
+ */
+export const contentRoot = "https://content.lorequill.test/";
+
+/**
+ * Serves a file below the content root: `path` relative to it, `body` the file, or `undefined`
+ * for a missing file. Call after `openEditor`, whose route for the page and the bundles it takes
+ * precedence over.
+ */
+export async function serveContent(target: Page, path: string, body?: Buffer): Promise<void> {
+  await target.route(`${contentRoot}${path}`, async (route) => {
+    await (body === undefined
+      ? route.fulfill({ status: 404 })
+      : route.fulfill({ contentType: "image/png", body }));
+  });
+}
+
 /** Sends a host message to the editor, as the extension does. */
 export async function sendToEditor(target: Page, message: Record<string, unknown>): Promise<void> {
   await target.evaluate((data) => {

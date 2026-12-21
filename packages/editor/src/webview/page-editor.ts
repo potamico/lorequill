@@ -17,7 +17,9 @@ import type { EditCommand } from "../table-commands";
 import { nextCell, previousCell, tableEnter } from "../table-edit";
 import { editorTheme, highlighting, settingsExtension } from "./editor-theme";
 import { type CompletionRequests, linkCompletion } from "./link-completion-source";
+import type { ImageContext } from "../image-source";
 import { imageInput, type ImageInputEvents } from "./image-input";
+import { imageContext, setImageContext } from "./inline-images";
 import { autoPair } from "./smart-input";
 
 /** Marks transactions that come from the host, so they are not sent back (no echo loop). */
@@ -79,6 +81,7 @@ export class PageEditor {
           this.settings.of([]),
           this.preview.of([]),
           EditorView.contentAttributes.of({ "aria-label": "Markdown" }),
+          imageContext,
           followLinks(events),
           imageInput(events.imageInput),
           reportUpdates(events),
@@ -89,6 +92,11 @@ export class PageEditor {
 
   applySettings(settings: EditorSettings): void {
     this.view.dispatch({ effects: this.settings.reconfigure(settingsExtension(settings)) });
+  }
+
+  /** Tells the editor where the page lies, for the images shown in `Edit`. */
+  setImageContext(context: ImageContext): void {
+    this.view.dispatch({ effects: setImageContext.of(context) });
   }
 
   /** Configures the live-preview decorations; `[]` shows the plain source. */

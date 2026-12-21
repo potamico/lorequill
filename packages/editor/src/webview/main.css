@@ -277,6 +277,26 @@ body[data-mode="view"] #editor {
   font-style: italic;
 }
 
+/* Images in Edit, below the line of their Markdown. */
+.cm-lq-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+
+.cm-lq-image {
+  max-width: 100%;
+  max-height: 24em;
+  border-radius: 2px;
+  cursor: text;
+}
+
+.cm-lq-image-missing {
+  color: var(--vscode-descriptionForeground);
+  font-style: italic;
+}
+
 .lq-preview-body .task-list-item {
   list-style: none;
 }
@@ -527,6 +547,17 @@ body[data-mode="view"] #editor {
 
 .cm-editor.cm-lq-preview .cm-line {
   padding: 0 var(--lq-gutter);
+}
+
+.cm-editor.cm-lq-preview .cm-lq-images {
+  padding: 4px var(--lq-gutter) 8px;
+}
+
+/* The Markdown of an image shown below it: its source, muted until the cursor is on it. */
+.cm-lq-image-source,
+.cm-lq-image-source * {
+  color: var(--vscode-descriptionForeground) !important;
+  font-size: 0.85em;
 }
 
 .cm-editor.cm-lq-preview .cm-lq-table {

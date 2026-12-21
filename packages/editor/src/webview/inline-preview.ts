@@ -11,6 +11,7 @@ import {
 import type { SyntaxNode } from "@lezer/common";
 import { readAdmonitionHeader } from "../admonition-syntax";
 import { readTabTitle } from "../content-tab-syntax";
+import { imageSource } from "../image-source";
 import {
   AdmonitionTitleWidget,
   BulletWidget,
@@ -18,6 +19,7 @@ import {
   HorizontalRuleWidget,
   TabTitleWidget,
 } from "./live-preview-widgets";
+import { imageContext } from "./inline-images";
 import { selects } from "./selection";
 
 /**
@@ -49,6 +51,7 @@ const hidden = Decoration.replace({});
 const bullet = Decoration.replace({ widget: new BulletWidget() });
 const horizontalRule = Decoration.replace({ widget: new HorizontalRuleWidget() });
 const inlineCode = Decoration.mark({ class: "cm-lq-inline-code" });
+const imageSourceMark = Decoration.mark({ class: "cm-lq-image-source" });
 /** Quote lines by nesting depth; quotes nested deeper look like the last one. */
 const quoteLines = [1, 2, 3, 4, 5, 6].map((depth) =>
   Decoration.line({ class: depth === 1 ? "cm-lq-quote" : `cm-lq-quote-${String(depth)}` }),
@@ -356,6 +359,19 @@ function buildInline(view: EditorView): DecorationSet {
           }
           return;
         }
+        if (name === "Image") {
+          // An image shown below its line (`inline-images.ts`) keeps its Markdown, muted.
+          const url = node.node.getChild("URL");
+          const context = state.field(imageContext, false) ?? {};
+          if (
+            url &&
+            !touches(state, node.from, node.to) &&
+            imageSource(context, state.sliceDoc(url.from, url.to)) !== undefined
+          ) {
+            decorations.push(imageSourceMark.range(node.from, node.to));
+          }
+          return false;
+        }
         if (INLINE_CONTAINERS.has(name)) {
           if (touches(state, node.from, node.to)) {
             return false;
@@ -415,7 +431,8 @@ export const inlinePreview = ViewPlugin.fromClass(
         update.docChanged ||
         update.selectionSet ||
         update.viewportChanged ||
-        syntaxTree(update.startState) !== syntaxTree(update.state)
+        syntaxTree(update.startState) !== syntaxTree(update.state) ||
+        update.startState.field(imageContext, false) !== update.state.field(imageContext, false)
       ) {
         this.decorations = buildInline(update.view);
       }

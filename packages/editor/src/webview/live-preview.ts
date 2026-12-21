@@ -3,14 +3,15 @@ import { type EditorState, RangeSetBuilder, StateField } from "@codemirror/state
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 import { findTables, type TableBlock } from "../table-grid";
 import { frontMatterField } from "./front-matter-line";
+import { inlineImages } from "./inline-images";
 import { inlinePreview } from "./inline-preview";
 import { selects } from "./selection";
 import { enterTable, TableGridWidget } from "./table-grid-view";
 
 /**
  * Basic live preview (specification §8): Markdown syntax is hidden outside the cursor
- * (`inline-preview.ts`), tables are shown as editable grids, and the front matter is hidden behind
- * a compact line. Decorations only change the display: the document text is never modified.
+ * (`inline-preview.ts`), tables are shown as editable grids, local images below their lines
+ * (`inline-images.ts`), and the front matter is hidden behind a compact line. Decorations only change the display: the document text is never modified.
  */
 
 interface TableGrid {
@@ -69,6 +70,7 @@ export function livePreview(
     EditorView.lineWrapping,
     inlinePreview,
     tableGrid(onOpenLink),
+    inlineImages,
     enterTable,
     frontMatterField(frontMatterLabel, onFrontMatter),
   ];
