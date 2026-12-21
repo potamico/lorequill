@@ -6,7 +6,7 @@ import {
   type PageLocation,
 } from "@lorequill/editor";
 import { posix } from "node:path";
-import { resolveLinkDestination } from "@lorequill/markdown";
+import { realPathInside, resolveLinkDestination } from "@lorequill/markdown";
 import * as vscode from "vscode";
 import { untrustedHtml, webviewHtml } from "./editor-html";
 import { EditorSession, type EditorSessionProbe, type SessionHost } from "./editor-session";
@@ -250,6 +250,11 @@ export class PageEditorProvider
       }
     } catch {
       void vscode.window.showWarningMessage(this.translate("editor.link.notFound", { target }));
+      return;
+    }
+    // The destination stays inside `base`, but a symbolic link on the way could lead outside.
+    if (uri.scheme === "file" && (await realPathInside(base.fsPath, uri.fsPath)) === undefined) {
+      void vscode.window.showWarningMessage(this.translate("editor.link.outside", { target }));
       return;
     }
     if (!uri.path.toLowerCase().endsWith(".md")) {

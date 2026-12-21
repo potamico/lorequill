@@ -1,6 +1,6 @@
 import { open, realpath, stat } from "node:fs/promises";
 import * as path from "node:path";
-import { readPageMetadata, type PageMetadata } from "@lorequill/markdown";
+import { readPageMetadata, relativeInside, type PageMetadata } from "@lorequill/markdown";
 import {
   listContentFiles,
   MAX_CONTENT_ENTRIES,
@@ -65,14 +65,6 @@ function isNodeError(error: unknown): error is NodeJS.ErrnoException {
   return error instanceof Error && "code" in error;
 }
 
-function isInsideOrSame(root: string, target: string): boolean {
-  const relative = path.relative(root, target);
-  return (
-    relative === "" ||
-    (relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
-  );
-}
-
 /**
  * Resolves the content root to a real directory that lies inside the workspace folder, so a
  * symbolic link cannot make the extension read files elsewhere (specification section 15).
@@ -89,7 +81,7 @@ export async function resolveContentRoot(
     const candidate =
       contentRoot === "." ? realWorkspace : path.join(realWorkspace, ...contentRoot.split("/"));
     const realContent = await realpath(candidate);
-    if (!isInsideOrSame(realWorkspace, realContent)) {
+    if (relativeInside(realWorkspace, realContent) === undefined) {
       return { ok: false, reason: "outside" };
     }
     if (!(await stat(realContent)).isDirectory()) {

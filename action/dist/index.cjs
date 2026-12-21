@@ -5772,10 +5772,10 @@ var require_resolve_block_map = __commonJS({
       let offset = bm.offset;
       let commentEnd = null;
       for (const collItem of bm.items) {
-        const { start, key, sep: sep4, value } = collItem;
+        const { start, key, sep: sep2, value } = collItem;
         const keyProps = resolveProps.resolveProps(start, {
           indicator: "explicit-key-ind",
-          next: key ?? sep4?.[0],
+          next: key ?? sep2?.[0],
           offset,
           onError,
           parentIndent: bm.indent,
@@ -5789,7 +5789,7 @@ var require_resolve_block_map = __commonJS({
             else if ("indent" in key && key.indent !== bm.indent)
               onError(offset, "BAD_INDENT", startColMsg);
           }
-          if (!keyProps.anchor && !keyProps.tag && !sep4) {
+          if (!keyProps.anchor && !keyProps.tag && !sep2) {
             commentEnd = keyProps.end;
             if (keyProps.comment) {
               if (map.comment)
@@ -5813,7 +5813,7 @@ var require_resolve_block_map = __commonJS({
         ctx.atKey = false;
         if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
           onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
-        const valueProps = resolveProps.resolveProps(sep4 ?? [], {
+        const valueProps = resolveProps.resolveProps(sep2 ?? [], {
           indicator: "map-value-ind",
           next: value,
           offset: keyNode.range[2],
@@ -5829,7 +5829,7 @@ var require_resolve_block_map = __commonJS({
             if (ctx.options.strict && keyProps.start < valueProps.found.offset - 1024)
               onError(keyNode.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key");
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep4, null, valueProps, onError);
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep2, null, valueProps, onError);
           if (ctx.schema.compat)
             utilFlowIndentCheck.flowIndentCheck(bm.indent, value, onError);
           offset = valueNode.range[2];
@@ -5920,7 +5920,7 @@ var require_resolve_end = __commonJS({
       let comment = "";
       if (end) {
         let hasSpace = false;
-        let sep4 = "";
+        let sep2 = "";
         for (const token of end) {
           const { source, type } = token;
           switch (type) {
@@ -5934,13 +5934,13 @@ var require_resolve_end = __commonJS({
               if (!comment)
                 comment = cb;
               else
-                comment += sep4 + cb;
-              sep4 = "";
+                comment += sep2 + cb;
+              sep2 = "";
               break;
             }
             case "newline":
               if (comment)
-                sep4 += source;
+                sep2 += source;
               hasSpace = true;
               break;
             default:
@@ -5983,18 +5983,18 @@ var require_resolve_flow_collection = __commonJS({
       let offset = fc.offset + fc.start.source.length;
       for (let i = 0; i < fc.items.length; ++i) {
         const collItem = fc.items[i];
-        const { start, key, sep: sep4, value } = collItem;
+        const { start, key, sep: sep2, value } = collItem;
         const props = resolveProps.resolveProps(start, {
           flow: fcName,
           indicator: "explicit-key-ind",
-          next: key ?? sep4?.[0],
+          next: key ?? sep2?.[0],
           offset,
           onError,
           parentIndent: fc.indent,
           startOnNewline: false
         });
         if (!props.found) {
-          if (!props.anchor && !props.tag && !sep4 && !value) {
+          if (!props.anchor && !props.tag && !sep2 && !value) {
             if (i === 0 && props.comma)
               onError(props.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${fcName}`);
             else if (i < fc.items.length - 1)
@@ -6048,8 +6048,8 @@ var require_resolve_flow_collection = __commonJS({
             }
           }
         }
-        if (!isMap4 && !sep4 && !props.found) {
-          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep4, null, props, onError);
+        if (!isMap4 && !sep2 && !props.found) {
+          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep2, null, props, onError);
           coll.items.push(valueNode);
           offset = valueNode.range[2];
           if (isBlock(value))
@@ -6061,7 +6061,7 @@ var require_resolve_flow_collection = __commonJS({
           if (isBlock(key))
             onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg);
           ctx.atKey = false;
-          const valueProps = resolveProps.resolveProps(sep4 ?? [], {
+          const valueProps = resolveProps.resolveProps(sep2 ?? [], {
             flow: fcName,
             indicator: "map-value-ind",
             next: value,
@@ -6072,8 +6072,8 @@ var require_resolve_flow_collection = __commonJS({
           });
           if (valueProps.found) {
             if (!isMap4 && !props.found && ctx.options.strict) {
-              if (sep4)
-                for (const st of sep4) {
+              if (sep2)
+                for (const st of sep2) {
                   if (st === valueProps.found)
                     break;
                   if (st.type === "newline") {
@@ -6090,7 +6090,7 @@ var require_resolve_flow_collection = __commonJS({
             else
               onError(valueProps.start, "MISSING_CHAR", `Missing , or : between ${fcName} items`);
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep4, null, valueProps, onError) : null;
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep2, null, valueProps, onError) : null;
           if (valueNode) {
             if (isBlock(value))
               onError(valueNode.range, "BLOCK_IN_FLOW", blockMsg);
@@ -6270,7 +6270,7 @@ var require_resolve_block_scalar = __commonJS({
           chompStart = i + 1;
       }
       let value = "";
-      let sep4 = "";
+      let sep2 = "";
       let prevMoreIndented = false;
       for (let i = 0; i < contentStart; ++i)
         value += lines[i][0].slice(trimIndent) + "\n";
@@ -6287,24 +6287,24 @@ var require_resolve_block_scalar = __commonJS({
           indent2 = "";
         }
         if (type === Scalar2.Scalar.BLOCK_LITERAL) {
-          value += sep4 + indent2.slice(trimIndent) + content3;
-          sep4 = "\n";
+          value += sep2 + indent2.slice(trimIndent) + content3;
+          sep2 = "\n";
         } else if (indent2.length > trimIndent || content3[0] === "	") {
-          if (sep4 === " ")
-            sep4 = "\n";
-          else if (!prevMoreIndented && sep4 === "\n")
-            sep4 = "\n\n";
-          value += sep4 + indent2.slice(trimIndent) + content3;
-          sep4 = "\n";
+          if (sep2 === " ")
+            sep2 = "\n";
+          else if (!prevMoreIndented && sep2 === "\n")
+            sep2 = "\n\n";
+          value += sep2 + indent2.slice(trimIndent) + content3;
+          sep2 = "\n";
           prevMoreIndented = true;
         } else if (content3 === "") {
-          if (sep4 === "\n")
+          if (sep2 === "\n")
             value += "\n";
           else
-            sep4 = "\n";
+            sep2 = "\n";
         } else {
-          value += sep4 + content3;
-          sep4 = " ";
+          value += sep2 + content3;
+          sep2 = " ";
           prevMoreIndented = false;
         }
       }
@@ -6487,25 +6487,25 @@ var require_resolve_flow_scalar = __commonJS({
         trimBoth = /^[ \t]+|[ \t]+$/g;
       }
       let res = match[1].replace(trimEnd, "");
-      let sep4 = " ";
+      let sep2 = " ";
       let pos = line.lastIndex;
       while (match = line.exec(source)) {
         const lm = match[1].replace(trimBoth, "");
         if (lm === "") {
-          if (sep4 === "\n")
-            res += sep4;
+          if (sep2 === "\n")
+            res += sep2;
           else
-            sep4 = "\n";
+            sep2 = "\n";
         } else {
-          res += sep4 + lm;
-          sep4 = " ";
+          res += sep2 + lm;
+          sep2 = " ";
         }
         pos = line.lastIndex;
       }
       const last = /[ \t]*(.*)/sy;
       last.lastIndex = pos;
       match = last.exec(source);
-      return res + sep4 + (match?.[1] ?? "");
+      return res + sep2 + (match?.[1] ?? "");
     }
     function doubleQuotedValue(source, onError) {
       let res = "";
@@ -7315,14 +7315,14 @@ var require_cst_stringify = __commonJS({
         }
       }
     }
-    function stringifyItem({ start, key, sep: sep4, value }) {
+    function stringifyItem({ start, key, sep: sep2, value }) {
       let res = "";
       for (const st of start)
         res += st.source;
       if (key)
         res += stringifyToken(key);
-      if (sep4)
-        for (const st of sep4)
+      if (sep2)
+        for (const st of sep2)
           res += st.source;
       if (value)
         res += stringifyToken(value);
@@ -8489,18 +8489,18 @@ var require_parser = __commonJS({
         if (this.type === "map-value-ind") {
           const prev = getPrevProps(this.peek(2));
           const start = getFirstKeyStartProps(prev);
-          let sep4;
+          let sep2;
           if (scalar.end) {
-            sep4 = scalar.end;
-            sep4.push(this.sourceToken);
+            sep2 = scalar.end;
+            sep2.push(this.sourceToken);
             delete scalar.end;
           } else
-            sep4 = [this.sourceToken];
+            sep2 = [this.sourceToken];
           const map = {
             type: "block-map",
             offset: scalar.offset,
             indent: scalar.indent,
-            items: [{ start, key: scalar, sep: sep4 }]
+            items: [{ start, key: scalar, sep: sep2 }]
           };
           this.onKeyLine = true;
           this.stack[this.stack.length - 1] = map;
@@ -8653,15 +8653,15 @@ var require_parser = __commonJS({
                 } else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
                   const start2 = getFirstKeyStartProps(it.start);
                   const key = it.key;
-                  const sep4 = it.sep;
-                  sep4.push(this.sourceToken);
+                  const sep2 = it.sep;
+                  sep2.push(this.sourceToken);
                   delete it.key;
                   delete it.sep;
                   this.stack.push({
                     type: "block-map",
                     offset: this.offset,
                     indent: this.indent,
-                    items: [{ start: start2, key, sep: sep4 }]
+                    items: [{ start: start2, key, sep: sep2 }]
                   });
                 } else if (start.length > 0) {
                   it.sep = it.sep.concat(start, this.sourceToken);
@@ -8855,13 +8855,13 @@ var require_parser = __commonJS({
             const prev = getPrevProps(parent);
             const start = getFirstKeyStartProps(prev);
             fixFlowSeqItems(fc);
-            const sep4 = fc.end.splice(1, fc.end.length);
-            sep4.push(this.sourceToken);
+            const sep2 = fc.end.splice(1, fc.end.length);
+            sep2.push(this.sourceToken);
             const map = {
               type: "block-map",
               offset: fc.offset,
               indent: fc.indent,
-              items: [{ start, key: fc, sep: sep4 }]
+              items: [{ start, key: fc, sep: sep2 }]
             };
             this.onKeyLine = true;
             this.stack[this.stack.length - 1] = map;
@@ -13017,50 +13017,50 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative4, options, skipNormalization) {
+    function resolveComponent(base, relative2, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
         base = parse2(serialize(base, options), options);
-        relative4 = parse2(serialize(relative4, options), options);
+        relative2 = parse2(serialize(relative2, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative4.scheme) {
-        target.scheme = relative4.scheme;
-        target.userinfo = relative4.userinfo;
-        target.host = relative4.host;
-        target.port = relative4.port;
-        target.path = removeDotSegments(relative4.path || "");
-        target.query = relative4.query;
+      if (!options.tolerant && relative2.scheme) {
+        target.scheme = relative2.scheme;
+        target.userinfo = relative2.userinfo;
+        target.host = relative2.host;
+        target.port = relative2.port;
+        target.path = removeDotSegments(relative2.path || "");
+        target.query = relative2.query;
       } else {
-        if (relative4.userinfo !== void 0 || relative4.host !== void 0 || relative4.port !== void 0) {
-          target.userinfo = relative4.userinfo;
-          target.host = relative4.host;
-          target.port = relative4.port;
-          target.path = removeDotSegments(relative4.path || "");
-          target.query = relative4.query;
+        if (relative2.userinfo !== void 0 || relative2.host !== void 0 || relative2.port !== void 0) {
+          target.userinfo = relative2.userinfo;
+          target.host = relative2.host;
+          target.port = relative2.port;
+          target.path = removeDotSegments(relative2.path || "");
+          target.query = relative2.query;
         } else {
-          if (!relative4.path) {
+          if (!relative2.path) {
             target.path = base.path;
-            if (relative4.query !== void 0) {
-              target.query = relative4.query;
+            if (relative2.query !== void 0) {
+              target.query = relative2.query;
             } else {
               target.query = base.query;
             }
           } else {
-            if (relative4.path[0] === "/") {
-              target.path = removeDotSegments(relative4.path);
+            if (relative2.path[0] === "/") {
+              target.path = removeDotSegments(relative2.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target.path = "/" + relative4.path;
+                target.path = "/" + relative2.path;
               } else if (!base.path) {
-                target.path = relative4.path;
+                target.path = relative2.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative4.path;
+                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative2.path;
               }
               target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
-            target.query = relative4.query;
+            target.query = relative2.query;
           }
           target.userinfo = base.userinfo;
           target.host = base.host;
@@ -13068,7 +13068,7 @@ var require_fast_uri = __commonJS({
         }
         target.scheme = base.scheme;
       }
-      target.fragment = relative4.fragment;
+      target.fragment = relative2.fragment;
       return target;
     }
     function equal(uriA, uriB, options) {
@@ -16718,704 +16718,8 @@ function createContentScope(content3) {
 }
 
 // ../profile/src/load.ts
-var import_promises2 = require("node:fs/promises");
-var path = __toESM(require("node:path"));
-
-// ../profile/src/parse.ts
-var import_yaml = __toESM(require_dist());
-
-// ../profile/src/validate.ts
-var import__ = __toESM(require__());
-
-// ../profile/schema/profile.schema.json
-var profile_schema_default = {
-  $schema: "https://json-schema.org/draft/2020-12/schema",
-  title: "Profile",
-  description: "Lorequill repository profile, version 1 (.lorequill/config.yaml). The schema is closed: unknown keys and unknown rules are rejected.",
-  type: "object",
-  additionalProperties: false,
-  required: ["version", "content"],
-  properties: {
-    version: {
-      description: "Profile format version. Only version 1 is supported.",
-      const: 1
-    },
-    locale: {
-      description: "Interface locale for this repository, for example de-CH.",
-      type: "string",
-      maxLength: 35,
-      pattern: "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
-    },
-    content: { $ref: "#/$defs/content" },
-    review: { $ref: "#/$defs/review" },
-    checks: { $ref: "#/$defs/checks" },
-    site: { $ref: "#/$defs/site" },
-    collections: {
-      type: "array",
-      maxItems: 100,
-      items: { $ref: "#/$defs/collection" }
-    }
-  },
-  $defs: {
-    identifier: {
-      description: "Stable identifier for check rules and collections.",
-      type: "string",
-      pattern: "^[a-z0-9][a-z0-9_-]{0,63}$"
-    },
-    fieldKey: {
-      description: "Front matter key.",
-      type: "string",
-      pattern: "^[A-Za-z_][A-Za-z0-9_-]{0,63}$"
-    },
-    shortText: {
-      type: "string",
-      minLength: 1,
-      maxLength: 200
-    },
-    globPattern: {
-      description: "Glob relative to the content root. Absolute patterns and '..' segments are rejected.",
-      type: "string",
-      minLength: 1,
-      maxLength: 512,
-      pattern: "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\u0000-\\u001f\\u007f]+$"
-    },
-    relativeDirectory: {
-      description: "Relative POSIX directory inside the repository: no absolute paths, no '..' segments, no drive letters, no backslashes. A single '.' selects the repository root.",
-      type: "string",
-      maxLength: 512,
-      pattern: '^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\\\:*?"<>|\\u0000-\\u001f]+(?:/(?!\\.\\.?(?:/|$))[^/\\\\:*?"<>|\\u0000-\\u001f]+)*)$'
-    },
-    collectionFolder: {
-      description: "Directory relative to the content root. The only supported placeholder is the whole segment {domain}.",
-      type: "string",
-      maxLength: 512,
-      pattern: '^(?:\\{domain\\}|(?!\\.\\.?(?:/|$))[^/\\\\:*?"<>|{}\\u0000-\\u001f]+)(?:/(?:\\{domain\\}|(?!\\.\\.?(?:/|$))[^/\\\\:*?"<>|{}\\u0000-\\u001f]+))*$'
-    },
-    branchName: {
-      description: "Git branch name. Rejects names that Git forbids and names that could be mistaken for command-line options.",
-      type: "string",
-      minLength: 1,
-      maxLength: 255,
-      pattern: "^(?!-)(?!/)(?!@$)(?!.*\\.\\.)(?!.*//)(?!.*@\\{)(?!.*\\.lock(?:/|$))(?!.*(?:^|/)\\.)(?!.*[/.]$)[^\\s~^:?*\\[\\\\\\u0000-\\u001f\\u007f]+$"
-    },
-    content: {
-      title: "ContentSettings",
-      type: "object",
-      additionalProperties: false,
-      required: ["root", "include"],
-      properties: {
-        root: { $ref: "#/$defs/relativeDirectory" },
-        include: {
-          type: "array",
-          minItems: 1,
-          maxItems: 100,
-          uniqueItems: true,
-          items: { $ref: "#/$defs/globPattern" }
-        },
-        exclude: {
-          type: "array",
-          maxItems: 100,
-          uniqueItems: true,
-          items: { $ref: "#/$defs/globPattern" }
-        },
-        drafts: {
-          description: "Drafts: files that are checked like other pages but not published. relative-links reports links from published pages to them.",
-          type: "array",
-          maxItems: 100,
-          uniqueItems: true,
-          items: { $ref: "#/$defs/globPattern" }
-        }
-      }
-    },
-    review: {
-      title: "ReviewSettings",
-      type: "object",
-      additionalProperties: false,
-      required: ["base_branch"],
-      properties: {
-        base_branch: { $ref: "#/$defs/branchName" }
-      }
-    },
-    site: {
-      title: "SiteSettings",
-      description: "The published site built from the content, for stable links to pages.",
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        url: {
-          description: "Absolute http or https URL of the published site, ending with a slash.",
-          type: "string",
-          maxLength: 2048,
-          pattern: "^https?://[^\\s/?#]+(?:/[^\\s?#]*)?/$"
-        },
-        stable_links: { $ref: "#/$defs/stableLinks" }
-      }
-    },
-    stableLinks: {
-      title: "StableLinks",
-      description: "Addresses that stay the same when a page moves: the site build redirects each one to the page whose front matter field has that value.",
-      type: "object",
-      additionalProperties: false,
-      required: ["field", "path"],
-      properties: {
-        field: { $ref: "#/$defs/fieldKey" },
-        path: {
-          description: "Path below the site URL with exactly one {value} placeholder, for example id/{value}/. No leading slash and no '.' or '..' segments.",
-          type: "string",
-          maxLength: 200,
-          pattern: "^(?!/)(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9._~/-]*\\{value\\}[A-Za-z0-9._~/-]*$"
-        }
-      }
-    },
-    checks: {
-      title: "ChecksSettings",
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        engine_version: {
-          description: "Check engine version that CI runs, as pinned in the workflow. The editor shows a notice when its own engine version differs.",
-          type: "string",
-          maxLength: 64,
-          pattern: "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"
-        },
-        timeout_seconds: {
-          description: "Single run-level timeout for an entire check run. Defaults to 30 when omitted.",
-          type: "integer",
-          minimum: 1,
-          maximum: 300
-        },
-        rules: {
-          type: "array",
-          maxItems: 100,
-          items: { $ref: "#/$defs/checkRule" }
-        }
-      }
-    },
-    checkRule: {
-      type: "object",
-      discriminator: { propertyName: "rule" },
-      oneOf: [
-        { $ref: "#/$defs/forbiddenTextRule" },
-        { $ref: "#/$defs/uniqueFieldRule" },
-        { $ref: "#/$defs/allowValuesRule" },
-        { $ref: "#/$defs/relativeLinksRule" },
-        { $ref: "#/$defs/fieldFormatRule" },
-        { $ref: "#/$defs/referenceFieldRule" }
-      ]
-    },
-    forbiddenTextRule: {
-      title: "ForbiddenTextRule",
-      type: "object",
-      additionalProperties: false,
-      required: ["id", "rule", "text"],
-      properties: {
-        id: { $ref: "#/$defs/identifier" },
-        rule: { const: "forbidden-text" },
-        text: {
-          description: "Literal, non-empty substring. Never interpreted as a regular expression.",
-          $ref: "#/$defs/shortText"
-        }
-      }
-    },
-    uniqueFieldRule: {
-      title: "UniqueFieldRule",
-      type: "object",
-      additionalProperties: false,
-      required: ["id", "rule", "field"],
-      properties: {
-        id: { $ref: "#/$defs/identifier" },
-        rule: { const: "unique-field" },
-        field: { $ref: "#/$defs/fieldKey" }
-      }
-    },
-    allowValuesRule: {
-      title: "AllowValuesRule",
-      type: "object",
-      additionalProperties: false,
-      required: ["id", "rule", "marker", "values"],
-      properties: {
-        id: { $ref: "#/$defs/identifier" },
-        rule: { const: "allow-values" },
-        marker: { $ref: "#/$defs/shortText" },
-        values: {
-          type: "array",
-          minItems: 1,
-          maxItems: 200,
-          uniqueItems: true,
-          items: { $ref: "#/$defs/shortText" }
-        }
-      }
-    },
-    relativeLinksRule: {
-      title: "RelativeLinksRule",
-      type: "object",
-      additionalProperties: false,
-      required: ["id", "rule"],
-      properties: {
-        id: { $ref: "#/$defs/identifier" },
-        rule: { const: "relative-links" },
-        anchors: { type: "boolean" },
-        slugify: { enum: ["unicode", "ascii"] }
-      }
-    },
-    fieldFormatRule: {
-      title: "FieldFormatRule",
-      type: "object",
-      additionalProperties: false,
-      required: ["id", "rule", "field", "prefixes"],
-      properties: {
-        id: { $ref: "#/$defs/identifier" },
-        rule: { const: "field-format" },
-        field: { $ref: "#/$defs/fieldKey" },
-        prefixes: {
-          type: "array",
-          minItems: 1,
-          maxItems: 50,
-          uniqueItems: true,
-          items: { type: "string", pattern: "^[A-Za-z]{1,20}$" }
-        },
-        when: { $ref: "#/$defs/whenFilter" }
-      }
-    },
-    referenceFieldRule: {
-      title: "ReferenceFieldRule",
-      description: "The field refers to other pages: each value (a value or a list of values) must equal the target field of another included page, compared like unique-field. With required, the field must be present on the pages in scope.",
-      type: "object",
-      additionalProperties: false,
-      required: ["id", "rule", "field", "target"],
-      properties: {
-        id: { $ref: "#/$defs/identifier" },
-        rule: { const: "reference-field" },
-        field: { $ref: "#/$defs/fieldKey" },
-        target: { $ref: "#/$defs/fieldKey" },
-        required: { type: "boolean" },
-        when: { $ref: "#/$defs/whenFilter" }
-      }
-    },
-    whenFilter: {
-      title: "WhenFilter",
-      type: "object",
-      additionalProperties: false,
-      required: ["field", "in"],
-      properties: {
-        field: { $ref: "#/$defs/fieldKey" },
-        in: {
-          type: "array",
-          minItems: 1,
-          maxItems: 200,
-          uniqueItems: true,
-          items: { $ref: "#/$defs/shortText" }
-        }
-      }
-    },
-    collection: {
-      title: "Collection",
-      type: "object",
-      additionalProperties: false,
-      required: ["id", "folder"],
-      properties: {
-        id: { $ref: "#/$defs/identifier" },
-        label: { $ref: "#/$defs/shortText" },
-        folder: { $ref: "#/$defs/collectionFolder" },
-        match: { $ref: "#/$defs/collectionMatch" },
-        template: { type: "string", maxLength: 2e4 },
-        fields: {
-          type: "array",
-          maxItems: 100,
-          items: { $ref: "#/$defs/collectionField" }
-        }
-      }
-    },
-    collectionMatch: {
-      title: "CollectionMatch",
-      type: "object",
-      additionalProperties: false,
-      required: ["field", "equals"],
-      properties: {
-        field: { $ref: "#/$defs/fieldKey" },
-        equals: { $ref: "#/$defs/shortText" }
-      }
-    },
-    collectionField: {
-      type: "object",
-      discriminator: { propertyName: "widget" },
-      oneOf: [
-        { $ref: "#/$defs/textLikeField" },
-        { $ref: "#/$defs/booleanField" },
-        { $ref: "#/$defs/listField" },
-        { $ref: "#/$defs/selectField" }
-      ]
-    },
-    textLikeField: {
-      title: "TextLikeField",
-      description: "Widgets string, text, date, and hidden. A date default is stored as a quoted YYYY-MM-DD string.",
-      type: "object",
-      additionalProperties: false,
-      required: ["key", "widget"],
-      properties: {
-        key: { $ref: "#/$defs/fieldKey" },
-        label: { $ref: "#/$defs/shortText" },
-        widget: { enum: ["string", "text", "date", "hidden"] },
-        required: { type: "boolean" },
-        default: { type: "string", maxLength: 1e4 }
-      }
-    },
-    booleanField: {
-      title: "BooleanField",
-      type: "object",
-      additionalProperties: false,
-      required: ["key", "widget"],
-      properties: {
-        key: { $ref: "#/$defs/fieldKey" },
-        label: { $ref: "#/$defs/shortText" },
-        widget: { const: "boolean" },
-        required: { type: "boolean" },
-        default: { type: "boolean" }
-      }
-    },
-    listField: {
-      title: "ListField",
-      type: "object",
-      additionalProperties: false,
-      required: ["key", "widget"],
-      properties: {
-        key: { $ref: "#/$defs/fieldKey" },
-        label: { $ref: "#/$defs/shortText" },
-        widget: { const: "list" },
-        required: { type: "boolean" },
-        default: {
-          type: "array",
-          maxItems: 200,
-          items: { $ref: "#/$defs/shortText" }
-        }
-      }
-    },
-    selectField: {
-      title: "SelectField",
-      type: "object",
-      additionalProperties: false,
-      required: ["key", "widget", "options"],
-      properties: {
-        key: { $ref: "#/$defs/fieldKey" },
-        label: { $ref: "#/$defs/shortText" },
-        widget: { const: "select" },
-        required: { type: "boolean" },
-        options: {
-          type: "array",
-          minItems: 1,
-          maxItems: 200,
-          uniqueItems: true,
-          items: { $ref: "#/$defs/shortText" }
-        },
-        default: { $ref: "#/$defs/shortText" }
-      }
-    }
-  }
-};
-
-// ../profile/src/validate.ts
-var PROFILE_VERSION = 1;
-var DEFAULT_CHECK_TIMEOUT_SECONDS = 30;
-var MAX_ISSUES = 50;
-var ajv = new import__.default({ strict: true, allErrors: true, discriminator: true, verbose: true });
-var validateAgainstSchema = ajv.compile(profile_schema_default);
-function validateProfileData(data) {
-  const versionIssue = checkVersion(data);
-  if (versionIssue) {
-    return { ok: false, issues: [versionIssue] };
-  }
-  if (!validateAgainstSchema(data)) {
-    const issues2 = dedupe((validateAgainstSchema.errors ?? []).map(mapAjvError)).slice(
-      0,
-      MAX_ISSUES
-    );
-    return { ok: false, issues: issues2 };
-  }
-  const issues = checkCrossReferences(data);
-  if (issues.length > 0) {
-    return { ok: false, issues: issues.slice(0, MAX_ISSUES) };
-  }
-  return { ok: true, profile: data };
-}
-function isRecord(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function describeValue(value) {
-  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-    return String(value).slice(0, 50);
-  }
-  return Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
-}
-function checkVersion(data) {
-  if (!isRecord(data) || !("version" in data) || data.version === PROFILE_VERSION) {
-    return void 0;
-  }
-  return {
-    code: "unsupported-version",
-    path: "/version",
-    params: { found: describeValue(data.version), supported: PROFILE_VERSION }
-  };
-}
-function mapAjvError(error) {
-  const params = error.params;
-  const make = (code2, path3, issueParams) => issueParams ? { code: code2, path: path3, params: issueParams } : { code: code2, path: path3 };
-  switch (error.keyword) {
-    case "additionalProperties": {
-      const key = String(params.additionalProperty);
-      return make("unknown-key", `${error.instancePath}/${escapePointer(key)}`, { key });
-    }
-    case "required": {
-      const key = String(params.missingProperty);
-      return make("missing-key", `${error.instancePath}/${escapePointer(key)}`, { key });
-    }
-    case "discriminator": {
-      const tag = typeof params.tag === "string" ? params.tag : "rule";
-      const tagPath = `${error.instancePath}/${escapePointer(tag)}`;
-      const tagMissing = isRecord(error.data) && !(tag in error.data);
-      if (tagMissing) {
-        return make("missing-key", tagPath, { key: tag });
-      }
-      if (params.error === "mapping") {
-        const code2 = tag === "widget" ? "unknown-widget" : "unknown-rule";
-        return make(code2, tagPath, { value: describeValue(params.tagValue) });
-      }
-      return make("invalid-type", tagPath, { expected: "string" });
-    }
-    case "type":
-      return make("invalid-type", error.instancePath, { expected: String(params.type) });
-    default:
-      return make("invalid-value", error.instancePath, { constraint: error.keyword });
-  }
-}
-function escapePointer(segment) {
-  return segment.replaceAll("~", "~0").replaceAll("/", "~1");
-}
-function dedupe(issues) {
-  const seen = /* @__PURE__ */ new Set();
-  return issues.filter((issue) => {
-    const key = `${issue.code}\0${issue.path}`;
-    if (seen.has(key)) {
-      return false;
-    }
-    seen.add(key);
-    return true;
-  });
-}
-function checkCrossReferences(profile) {
-  const issues = [];
-  const ruleIds = /* @__PURE__ */ new Set();
-  (profile.checks?.rules ?? []).forEach((rule, index2) => {
-    if (ruleIds.has(rule.id)) {
-      issues.push({
-        code: "duplicate-id",
-        path: `/checks/rules/${String(index2)}/id`,
-        params: { id: rule.id }
-      });
-    }
-    ruleIds.add(rule.id);
-  });
-  const collectionIds = /* @__PURE__ */ new Set();
-  (profile.collections ?? []).forEach((collection, collectionIndex) => {
-    const collectionPath = `/collections/${String(collectionIndex)}`;
-    if (collectionIds.has(collection.id)) {
-      issues.push({
-        code: "duplicate-id",
-        path: `${collectionPath}/id`,
-        params: { id: collection.id }
-      });
-    }
-    collectionIds.add(collection.id);
-    const fieldKeys = /* @__PURE__ */ new Set();
-    (collection.fields ?? []).forEach((field, fieldIndex) => {
-      const fieldPath = `${collectionPath}/fields/${String(fieldIndex)}`;
-      if (fieldKeys.has(field.key)) {
-        issues.push({
-          code: "duplicate-field-key",
-          path: `${fieldPath}/key`,
-          params: { key: field.key }
-        });
-      }
-      fieldKeys.add(field.key);
-      if (field.widget === "select" && field.default !== void 0) {
-        if (!field.options.includes(field.default)) {
-          issues.push({ code: "invalid-default", path: `${fieldPath}/default` });
-        }
-      }
-    });
-  });
-  return issues;
-}
-
-// ../profile/src/parse.ts
-function parseProfile(text4) {
-  const lineCounter = new import_yaml.LineCounter();
-  const document3 = (0, import_yaml.parseDocument)(text4, {
-    lineCounter,
-    version: "1.2",
-    schema: "core",
-    uniqueKeys: true,
-    merge: false,
-    prettyErrors: false
-  });
-  const yamlIssues = collectYamlIssues(document3, lineCounter);
-  if (yamlIssues.length > 0) {
-    return { ok: false, issues: yamlIssues };
-  }
-  if (document3.contents === null) {
-    return { ok: false, issues: [{ code: "profile-empty", path: "" }] };
-  }
-  const result2 = validateProfileData(document3.toJS());
-  if (result2.ok) {
-    return result2;
-  }
-  return { ok: false, issues: result2.issues.map((issue) => locate(document3, lineCounter, issue)) };
-}
-function collectYamlIssues(document3, lineCounter) {
-  const issues = [];
-  for (const error of document3.errors) {
-    const code2 = error.code === "DUPLICATE_KEY" ? "yaml-duplicate-key" : "yaml-syntax";
-    issues.push({
-      code: code2,
-      path: "",
-      ...position(lineCounter, error.pos[0]),
-      params: { yamlCode: error.code }
-    });
-  }
-  for (const warning of document3.warnings) {
-    if (warning.code !== "TAG_RESOLVE_FAILED") {
-      issues.push({
-        code: "yaml-unsupported-construct",
-        path: "",
-        ...position(lineCounter, warning.pos[0]),
-        params: { construct: warning.code }
-      });
-    }
-  }
-  (0, import_yaml.visit)(document3, (_key, node2) => {
-    const construct = unsupportedConstruct(node2);
-    if (construct !== void 0 && (0, import_yaml.isNode)(node2)) {
-      issues.push({
-        code: "yaml-unsupported-construct",
-        path: "",
-        ...position(lineCounter, node2.range?.[0]),
-        params: { construct }
-      });
-    }
-  });
-  return issues;
-}
-function unsupportedConstruct(node2) {
-  if ((0, import_yaml.isAlias)(node2)) {
-    return "alias";
-  }
-  if ((0, import_yaml.isNode)(node2)) {
-    if (node2.anchor !== void 0) {
-      return "anchor";
-    }
-    if (node2.tag !== void 0) {
-      return "tag";
-    }
-  }
-  return void 0;
-}
-function position(lineCounter, offset) {
-  if (offset === void 0) {
-    return {};
-  }
-  const { line, col } = lineCounter.linePos(offset);
-  return { line, column: col };
-}
-function decodePointer(pointer) {
-  if (pointer === "") {
-    return [];
-  }
-  return pointer.slice(1).split("/").map((segment) => segment.replaceAll("~1", "/").replaceAll("~0", "~"));
-}
-function locate(document3, lineCounter, issue) {
-  const segments = decodePointer(issue.path);
-  if (issue.code === "unknown-key" && segments.length > 0) {
-    const key = segments[segments.length - 1];
-    const parent = document3.getIn(segments.slice(0, -1), true);
-    if ((0, import_yaml.isMap)(parent)) {
-      const pair = parent.items.find((item) => (0, import_yaml.isScalar)(item.key) && item.key.value === key);
-      const offset = (0, import_yaml.isNode)(pair?.key) ? pair.key.range?.[0] : void 0;
-      if (offset !== void 0) {
-        return { ...issue, ...position(lineCounter, offset) };
-      }
-    }
-  }
-  for (let depth = segments.length; depth >= 0; depth--) {
-    const node2 = document3.getIn(
-      segments.slice(0, depth).map((segment) => /^\d+$/.test(segment) ? Number(segment) : segment),
-      true
-    );
-    const offset = (0, import_yaml.isNode)(node2) ? node2.range?.[0] : void 0;
-    if (offset !== void 0) {
-      return { ...issue, ...position(lineCounter, offset) };
-    }
-  }
-  return issue;
-}
-
-// ../profile/src/load.ts
-var PROFILE_RELATIVE_PATH = ".lorequill/config.yaml";
-var MAX_PROFILE_BYTES = 256 * 1024;
-function fail(code2) {
-  return { ok: false, issues: [{ code: code2, path: "" }] };
-}
-function isNodeError(error) {
-  return error instanceof Error && "code" in error;
-}
-function isInside(root, target) {
-  const relative4 = path.relative(root, target);
-  return relative4 !== "" && relative4 !== ".." && !relative4.startsWith(`..${path.sep}`) && !path.isAbsolute(relative4);
-}
-async function loadProfile(workspaceRoot) {
-  let realRoot;
-  let realFile;
-  try {
-    realRoot = await (0, import_promises2.realpath)(workspaceRoot);
-    realFile = await (0, import_promises2.realpath)(path.join(realRoot, ...PROFILE_RELATIVE_PATH.split("/")));
-  } catch (error) {
-    return fail(
-      isNodeError(error) && (error.code === "ENOENT" || error.code === "ENOTDIR") ? "profile-not-found" : "profile-unreadable"
-    );
-  }
-  if (!isInside(realRoot, realFile)) {
-    return fail("profile-outside-workspace");
-  }
-  let buffer;
-  try {
-    if (!(await (0, import_promises2.stat)(realFile)).isFile()) {
-      return fail("profile-not-a-file");
-    }
-    const handle = await (0, import_promises2.open)(realFile, "r");
-    try {
-      const chunk = Buffer.alloc(MAX_PROFILE_BYTES + 1);
-      const { bytesRead } = await handle.read(chunk, 0, chunk.length, 0);
-      if (bytesRead > MAX_PROFILE_BYTES) {
-        return fail("profile-too-large");
-      }
-      buffer = chunk.subarray(0, bytesRead);
-    } finally {
-      await handle.close();
-    }
-  } catch {
-    return fail("profile-unreadable");
-  }
-  let text4;
-  try {
-    text4 = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
-  } catch {
-    return fail("profile-invalid-encoding");
-  }
-  return parseProfile(text4);
-}
-
-// src/engine.ts
-var import_node_crypto = require("node:crypto");
-var import_node_path3 = require("node:path");
-var import_promises4 = require("node:timers/promises");
+var import_promises3 = require("node:fs/promises");
+var path2 = __toESM(require("node:path"));
 
 // ../markdown/src/lines.ts
 function readLine(text4, from) {
@@ -17467,13 +16771,13 @@ function findFrontMatter(text4) {
 }
 
 // ../markdown/src/read.ts
-var import_yaml3 = __toESM(require_dist());
+var import_yaml2 = __toESM(require_dist());
 
 // ../markdown/src/safe-yaml.ts
-var import_yaml2 = __toESM(require_dist());
+var import_yaml = __toESM(require_dist());
 function parseSafeYaml(source, firstLine) {
-  const lineCounter = new import_yaml2.LineCounter();
-  const document3 = (0, import_yaml2.parseDocument)(source, {
+  const lineCounter = new import_yaml.LineCounter();
+  const document3 = (0, import_yaml.parseDocument)(source, {
     lineCounter,
     version: "1.2",
     schema: "core",
@@ -17505,9 +16809,9 @@ function parseSafeYaml(source, firstLine) {
       });
     }
   }
-  (0, import_yaml2.visit)(document3, (_key, node2) => {
-    const construct = unsupportedConstruct2(node2);
-    if (construct !== void 0 && (0, import_yaml2.isNode)(node2)) {
+  (0, import_yaml.visit)(document3, (_key, node2) => {
+    const construct = unsupportedConstruct(node2);
+    if (construct !== void 0 && (0, import_yaml.isNode)(node2)) {
       issues.push({
         code: "yaml-unsupported-construct",
         ...locate2(node2.range?.[0]),
@@ -17517,11 +16821,11 @@ function parseSafeYaml(source, firstLine) {
   });
   return { document: document3, issues };
 }
-function unsupportedConstruct2(node2) {
-  if ((0, import_yaml2.isAlias)(node2)) {
+function unsupportedConstruct(node2) {
+  if ((0, import_yaml.isAlias)(node2)) {
     return "alias";
   }
-  if ((0, import_yaml2.isNode)(node2)) {
+  if ((0, import_yaml.isNode)(node2)) {
     if (node2.anchor !== void 0) {
       return "anchor";
     }
@@ -17545,8 +16849,8 @@ function loadFrontMatter(text4) {
     return { status: "invalid", block, issues };
   }
   const contents = document3.contents;
-  if (contents !== null && !(0, import_yaml3.isMap)(contents)) {
-    const offset = (0, import_yaml3.isNode)(contents) ? contents.range[0] : void 0;
+  if (contents !== null && !(0, import_yaml2.isMap)(contents)) {
+    const offset = (0, import_yaml2.isNode)(contents) ? contents.range[0] : void 0;
     const line = offset === void 0 ? firstLine : lineNumberAt(text4, block.contentStart + offset);
     return {
       status: "invalid",
@@ -17569,11 +16873,11 @@ function readFrontMatterField(text4, key) {
     };
   }
   const contents = loaded.document.contents;
-  if (!(0, import_yaml3.isMap)(contents)) {
+  if (!(0, import_yaml2.isMap)(contents)) {
     return { status: "missing" };
   }
   for (const pair of contents.items) {
-    if ((0, import_yaml3.isScalar)(pair.key) && pair.key.value === key && Object.hasOwn(loaded.data, key)) {
+    if ((0, import_yaml2.isScalar)(pair.key) && pair.key.value === key && Object.hasOwn(loaded.data, key)) {
       const offset = pair.key.range[0];
       return {
         status: "ok",
@@ -17583,6 +16887,16 @@ function readFrontMatterField(text4, key) {
     }
   }
   return { status: "missing" };
+}
+
+// ../markdown/src/paths.ts
+var nodePath = __toESM(require("node:path"));
+function relativeInside(root, target, paths = nodePath) {
+  const relative2 = paths.relative(root, target);
+  if (relative2 === ".." || relative2.startsWith(`..${paths.sep}`) || paths.isAbsolute(relative2)) {
+    return void 0;
+  }
+  return paths.sep === "/" ? relative2 : relative2.split(paths.sep).join("/");
 }
 
 // ../markdown/src/slug.ts
@@ -17596,12 +16910,12 @@ var RESERVED_NAMES = /* @__PURE__ */ new Set([
 ]);
 
 // ../markdown/src/update.ts
-var import_yaml4 = __toESM(require_dist());
+var import_yaml3 = __toESM(require_dist());
 
 // ../markdown/src/links.ts
 function extractLinks(document3) {
   const links = [];
-  visit3(document3.root, (node2) => {
+  visit2(document3.root, (node2) => {
     if (!node2.position) {
       return;
     }
@@ -17628,11 +16942,11 @@ function extractLinks(document3) {
   });
   return links;
 }
-function visit3(node2, callback) {
+function visit2(node2, callback) {
   callback(node2);
   if ("children" in node2) {
     for (const child of node2.children) {
-      visit3(child, callback);
+      visit2(child, callback);
     }
   }
 }
@@ -17651,7 +16965,7 @@ function slugifyAnchor(text4, slugify) {
 }
 function extractHeadings(document3) {
   const headings = [];
-  visit3(document3.root, (node2) => {
+  visit2(document3.root, (node2) => {
     if (node2.type === "heading" && node2.position) {
       headings.push(describeHeading(node2, node2.position.start, node2.position.end));
     }
@@ -17716,7 +17030,7 @@ function unique(id, used) {
 }
 function collectAnchors(document3, slugify) {
   const anchors = new Set(assignAnchors(extractHeadings(document3), slugify).map(({ id }) => id));
-  visit3(document3.root, (node2) => {
+  visit2(document3.root, (node2) => {
     if (node2.type === "html") {
       for (const match of node2.value.matchAll(HTML_ID)) {
         const id = match[1] ?? match[2];
@@ -24051,10 +23365,10 @@ function stringifyPosition(value) {
     return "";
   }
   if ("position" in value || "type" in value) {
-    return position2(value.position);
+    return position(value.position);
   }
   if ("start" in value || "end" in value) {
-    return position2(value);
+    return position(value);
   }
   if ("line" in value || "column" in value) {
     return point(value);
@@ -24064,7 +23378,7 @@ function stringifyPosition(value) {
 function point(point3) {
   return index(point3 && point3.line) + ":" + index(point3 && point3.column);
 }
-function position2(pos) {
+function position(pos) {
   return point(pos && pos.start) + "-" + point(pos && pos.end);
 }
 function index(value) {
@@ -25597,7 +24911,7 @@ var domain = {
   tokenize: tokenizeDomain,
   partial: true
 };
-var path2 = {
+var path = {
   tokenize: tokenizePath,
   partial: true
 };
@@ -25703,7 +25017,7 @@ function tokenizeWwwAutolink(effects, ok3, nok) {
     }
     effects.enter("literalAutolink");
     effects.enter("literalAutolinkWww");
-    return effects.check(wwwPrefix, effects.attempt(domain, effects.attempt(path2, wwwAfter), nok), nok)(code2);
+    return effects.check(wwwPrefix, effects.attempt(domain, effects.attempt(path, wwwAfter), nok), nok)(code2);
   }
   function wwwAfter(code2) {
     effects.exit("literalAutolinkWww");
@@ -25753,7 +25067,7 @@ function tokenizeProtocolAutolink(effects, ok3, nok) {
     return nok(code2);
   }
   function afterProtocol(code2) {
-    return code2 === null || asciiControl(code2) || markdownLineEndingOrSpace(code2) || unicodeWhitespace(code2) || unicodePunctuation(code2) ? nok(code2) : effects.attempt(domain, effects.attempt(path2, protocolAfter), nok)(code2);
+    return code2 === null || asciiControl(code2) || markdownLineEndingOrSpace(code2) || unicodeWhitespace(code2) || unicodePunctuation(code2) ? nok(code2) : effects.attempt(domain, effects.attempt(path, protocolAfter), nok)(code2);
   }
   function protocolAfter(code2) {
     effects.exit("literalAutolinkHttp");
@@ -27236,7 +26550,7 @@ function pointAt(lineStarts, offset) {
 }
 
 // ../markdown/src/fs-target-provider.ts
-var import_promises3 = require("node:fs/promises");
+var import_promises2 = require("node:fs/promises");
 var import_node_path2 = require("node:path");
 function createFileSystemTargetProvider(contentRoot) {
   const listings = /* @__PURE__ */ new Map();
@@ -27244,7 +26558,7 @@ function createFileSystemTargetProvider(contentRoot) {
   const list2 = (directory) => {
     let listing = listings.get(directory);
     if (!listing) {
-      listing = (0, import_promises3.readdir)(directory).then(
+      listing = (0, import_promises2.readdir)(directory).then(
         (names) => new Set(names),
         () => void 0
       );
@@ -27267,17 +26581,16 @@ function createFileSystemTargetProvider(contentRoot) {
       return "missing";
     }
     const absolute = path3 === "." ? contentRoot : (0, import_node_path2.join)(contentRoot, ...path3.split("/"));
-    rootReal ??= (0, import_promises3.realpath)(contentRoot).catch(() => void 0);
-    const [root, target] = await Promise.all([rootReal, (0, import_promises3.realpath)(absolute).catch(() => void 0)]);
+    rootReal ??= (0, import_promises2.realpath)(contentRoot).catch(() => void 0);
+    const [root, target] = await Promise.all([rootReal, (0, import_promises2.realpath)(absolute).catch(() => void 0)]);
     if (root === void 0 || target === void 0) {
       return "missing";
     }
-    const fromRoot = (0, import_node_path2.relative)(root, target);
-    if (fromRoot.startsWith(`..${import_node_path2.sep}`) || fromRoot === ".." || /^[A-Za-z]:/.test(fromRoot)) {
+    if (relativeInside(root, target) === void 0) {
       return "outside";
     }
     try {
-      const stats = await (0, import_promises3.lstat)(target);
+      const stats = await (0, import_promises2.lstat)(target);
       if (stats.isFile()) {
         return "file";
       }
@@ -27293,7 +26606,7 @@ function createFileSystemTargetProvider(contentRoot) {
         return void 0;
       }
       try {
-        return await (0, import_promises3.readFile)((0, import_node_path2.join)(contentRoot, ...path3.split("/")), "utf8");
+        return await (0, import_promises2.readFile)((0, import_node_path2.join)(contentRoot, ...path3.split("/")), "utf8");
       } catch {
         return void 0;
       }
@@ -27377,6 +26690,699 @@ function decode2(value) {
     return null;
   }
 }
+
+// ../profile/src/parse.ts
+var import_yaml4 = __toESM(require_dist());
+
+// ../profile/src/validate.ts
+var import__ = __toESM(require__());
+
+// ../profile/schema/profile.schema.json
+var profile_schema_default = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  title: "Profile",
+  description: "Lorequill repository profile, version 1 (.lorequill/config.yaml). The schema is closed: unknown keys and unknown rules are rejected.",
+  type: "object",
+  additionalProperties: false,
+  required: ["version", "content"],
+  properties: {
+    version: {
+      description: "Profile format version. Only version 1 is supported.",
+      const: 1
+    },
+    locale: {
+      description: "Interface locale for this repository, for example de-CH.",
+      type: "string",
+      maxLength: 35,
+      pattern: "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+    },
+    content: { $ref: "#/$defs/content" },
+    review: { $ref: "#/$defs/review" },
+    checks: { $ref: "#/$defs/checks" },
+    site: { $ref: "#/$defs/site" },
+    collections: {
+      type: "array",
+      maxItems: 100,
+      items: { $ref: "#/$defs/collection" }
+    }
+  },
+  $defs: {
+    identifier: {
+      description: "Stable identifier for check rules and collections.",
+      type: "string",
+      pattern: "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    fieldKey: {
+      description: "Front matter key.",
+      type: "string",
+      pattern: "^[A-Za-z_][A-Za-z0-9_-]{0,63}$"
+    },
+    shortText: {
+      type: "string",
+      minLength: 1,
+      maxLength: 200
+    },
+    globPattern: {
+      description: "Glob relative to the content root. Absolute patterns and '..' segments are rejected.",
+      type: "string",
+      minLength: 1,
+      maxLength: 512,
+      pattern: "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\u0000-\\u001f\\u007f]+$"
+    },
+    relativeDirectory: {
+      description: "Relative POSIX directory inside the repository: no absolute paths, no '..' segments, no drive letters, no backslashes. A single '.' selects the repository root.",
+      type: "string",
+      maxLength: 512,
+      pattern: '^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\\\:*?"<>|\\u0000-\\u001f]+(?:/(?!\\.\\.?(?:/|$))[^/\\\\:*?"<>|\\u0000-\\u001f]+)*)$'
+    },
+    collectionFolder: {
+      description: "Directory relative to the content root. The only supported placeholder is the whole segment {domain}.",
+      type: "string",
+      maxLength: 512,
+      pattern: '^(?:\\{domain\\}|(?!\\.\\.?(?:/|$))[^/\\\\:*?"<>|{}\\u0000-\\u001f]+)(?:/(?:\\{domain\\}|(?!\\.\\.?(?:/|$))[^/\\\\:*?"<>|{}\\u0000-\\u001f]+))*$'
+    },
+    branchName: {
+      description: "Git branch name. Rejects names that Git forbids and names that could be mistaken for command-line options.",
+      type: "string",
+      minLength: 1,
+      maxLength: 255,
+      pattern: "^(?!-)(?!/)(?!@$)(?!.*\\.\\.)(?!.*//)(?!.*@\\{)(?!.*\\.lock(?:/|$))(?!.*(?:^|/)\\.)(?!.*[/.]$)[^\\s~^:?*\\[\\\\\\u0000-\\u001f\\u007f]+$"
+    },
+    content: {
+      title: "ContentSettings",
+      type: "object",
+      additionalProperties: false,
+      required: ["root", "include"],
+      properties: {
+        root: { $ref: "#/$defs/relativeDirectory" },
+        include: {
+          type: "array",
+          minItems: 1,
+          maxItems: 100,
+          uniqueItems: true,
+          items: { $ref: "#/$defs/globPattern" }
+        },
+        exclude: {
+          type: "array",
+          maxItems: 100,
+          uniqueItems: true,
+          items: { $ref: "#/$defs/globPattern" }
+        },
+        drafts: {
+          description: "Drafts: files that are checked like other pages but not published. relative-links reports links from published pages to them.",
+          type: "array",
+          maxItems: 100,
+          uniqueItems: true,
+          items: { $ref: "#/$defs/globPattern" }
+        }
+      }
+    },
+    review: {
+      title: "ReviewSettings",
+      type: "object",
+      additionalProperties: false,
+      required: ["base_branch"],
+      properties: {
+        base_branch: { $ref: "#/$defs/branchName" }
+      }
+    },
+    site: {
+      title: "SiteSettings",
+      description: "The published site built from the content, for stable links to pages.",
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        url: {
+          description: "Absolute http or https URL of the published site, ending with a slash.",
+          type: "string",
+          maxLength: 2048,
+          pattern: "^https?://[^\\s/?#]+(?:/[^\\s?#]*)?/$"
+        },
+        stable_links: { $ref: "#/$defs/stableLinks" }
+      }
+    },
+    stableLinks: {
+      title: "StableLinks",
+      description: "Addresses that stay the same when a page moves: the site build redirects each one to the page whose front matter field has that value.",
+      type: "object",
+      additionalProperties: false,
+      required: ["field", "path"],
+      properties: {
+        field: { $ref: "#/$defs/fieldKey" },
+        path: {
+          description: "Path below the site URL with exactly one {value} placeholder, for example id/{value}/. No leading slash and no '.' or '..' segments.",
+          type: "string",
+          maxLength: 200,
+          pattern: "^(?!/)(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9._~/-]*\\{value\\}[A-Za-z0-9._~/-]*$"
+        }
+      }
+    },
+    checks: {
+      title: "ChecksSettings",
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        engine_version: {
+          description: "Check engine version that CI runs, as pinned in the workflow. The editor shows a notice when its own engine version differs.",
+          type: "string",
+          maxLength: 64,
+          pattern: "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"
+        },
+        timeout_seconds: {
+          description: "Single run-level timeout for an entire check run. Defaults to 30 when omitted.",
+          type: "integer",
+          minimum: 1,
+          maximum: 300
+        },
+        rules: {
+          type: "array",
+          maxItems: 100,
+          items: { $ref: "#/$defs/checkRule" }
+        }
+      }
+    },
+    checkRule: {
+      type: "object",
+      discriminator: { propertyName: "rule" },
+      oneOf: [
+        { $ref: "#/$defs/forbiddenTextRule" },
+        { $ref: "#/$defs/uniqueFieldRule" },
+        { $ref: "#/$defs/allowValuesRule" },
+        { $ref: "#/$defs/relativeLinksRule" },
+        { $ref: "#/$defs/fieldFormatRule" },
+        { $ref: "#/$defs/referenceFieldRule" }
+      ]
+    },
+    forbiddenTextRule: {
+      title: "ForbiddenTextRule",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "rule", "text"],
+      properties: {
+        id: { $ref: "#/$defs/identifier" },
+        rule: { const: "forbidden-text" },
+        text: {
+          description: "Literal, non-empty substring. Never interpreted as a regular expression.",
+          $ref: "#/$defs/shortText"
+        }
+      }
+    },
+    uniqueFieldRule: {
+      title: "UniqueFieldRule",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "rule", "field"],
+      properties: {
+        id: { $ref: "#/$defs/identifier" },
+        rule: { const: "unique-field" },
+        field: { $ref: "#/$defs/fieldKey" }
+      }
+    },
+    allowValuesRule: {
+      title: "AllowValuesRule",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "rule", "marker", "values"],
+      properties: {
+        id: { $ref: "#/$defs/identifier" },
+        rule: { const: "allow-values" },
+        marker: { $ref: "#/$defs/shortText" },
+        values: {
+          type: "array",
+          minItems: 1,
+          maxItems: 200,
+          uniqueItems: true,
+          items: { $ref: "#/$defs/shortText" }
+        }
+      }
+    },
+    relativeLinksRule: {
+      title: "RelativeLinksRule",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "rule"],
+      properties: {
+        id: { $ref: "#/$defs/identifier" },
+        rule: { const: "relative-links" },
+        anchors: { type: "boolean" },
+        slugify: { enum: ["unicode", "ascii"] }
+      }
+    },
+    fieldFormatRule: {
+      title: "FieldFormatRule",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "rule", "field", "prefixes"],
+      properties: {
+        id: { $ref: "#/$defs/identifier" },
+        rule: { const: "field-format" },
+        field: { $ref: "#/$defs/fieldKey" },
+        prefixes: {
+          type: "array",
+          minItems: 1,
+          maxItems: 50,
+          uniqueItems: true,
+          items: { type: "string", pattern: "^[A-Za-z]{1,20}$" }
+        },
+        when: { $ref: "#/$defs/whenFilter" }
+      }
+    },
+    referenceFieldRule: {
+      title: "ReferenceFieldRule",
+      description: "The field refers to other pages: each value (a value or a list of values) must equal the target field of another included page, compared like unique-field. With required, the field must be present on the pages in scope.",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "rule", "field", "target"],
+      properties: {
+        id: { $ref: "#/$defs/identifier" },
+        rule: { const: "reference-field" },
+        field: { $ref: "#/$defs/fieldKey" },
+        target: { $ref: "#/$defs/fieldKey" },
+        required: { type: "boolean" },
+        when: { $ref: "#/$defs/whenFilter" }
+      }
+    },
+    whenFilter: {
+      title: "WhenFilter",
+      type: "object",
+      additionalProperties: false,
+      required: ["field", "in"],
+      properties: {
+        field: { $ref: "#/$defs/fieldKey" },
+        in: {
+          type: "array",
+          minItems: 1,
+          maxItems: 200,
+          uniqueItems: true,
+          items: { $ref: "#/$defs/shortText" }
+        }
+      }
+    },
+    collection: {
+      title: "Collection",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "folder"],
+      properties: {
+        id: { $ref: "#/$defs/identifier" },
+        label: { $ref: "#/$defs/shortText" },
+        folder: { $ref: "#/$defs/collectionFolder" },
+        match: { $ref: "#/$defs/collectionMatch" },
+        template: { type: "string", maxLength: 2e4 },
+        fields: {
+          type: "array",
+          maxItems: 100,
+          items: { $ref: "#/$defs/collectionField" }
+        }
+      }
+    },
+    collectionMatch: {
+      title: "CollectionMatch",
+      type: "object",
+      additionalProperties: false,
+      required: ["field", "equals"],
+      properties: {
+        field: { $ref: "#/$defs/fieldKey" },
+        equals: { $ref: "#/$defs/shortText" }
+      }
+    },
+    collectionField: {
+      type: "object",
+      discriminator: { propertyName: "widget" },
+      oneOf: [
+        { $ref: "#/$defs/textLikeField" },
+        { $ref: "#/$defs/booleanField" },
+        { $ref: "#/$defs/listField" },
+        { $ref: "#/$defs/selectField" }
+      ]
+    },
+    textLikeField: {
+      title: "TextLikeField",
+      description: "Widgets string, text, date, and hidden. A date default is stored as a quoted YYYY-MM-DD string.",
+      type: "object",
+      additionalProperties: false,
+      required: ["key", "widget"],
+      properties: {
+        key: { $ref: "#/$defs/fieldKey" },
+        label: { $ref: "#/$defs/shortText" },
+        widget: { enum: ["string", "text", "date", "hidden"] },
+        required: { type: "boolean" },
+        default: { type: "string", maxLength: 1e4 }
+      }
+    },
+    booleanField: {
+      title: "BooleanField",
+      type: "object",
+      additionalProperties: false,
+      required: ["key", "widget"],
+      properties: {
+        key: { $ref: "#/$defs/fieldKey" },
+        label: { $ref: "#/$defs/shortText" },
+        widget: { const: "boolean" },
+        required: { type: "boolean" },
+        default: { type: "boolean" }
+      }
+    },
+    listField: {
+      title: "ListField",
+      type: "object",
+      additionalProperties: false,
+      required: ["key", "widget"],
+      properties: {
+        key: { $ref: "#/$defs/fieldKey" },
+        label: { $ref: "#/$defs/shortText" },
+        widget: { const: "list" },
+        required: { type: "boolean" },
+        default: {
+          type: "array",
+          maxItems: 200,
+          items: { $ref: "#/$defs/shortText" }
+        }
+      }
+    },
+    selectField: {
+      title: "SelectField",
+      type: "object",
+      additionalProperties: false,
+      required: ["key", "widget", "options"],
+      properties: {
+        key: { $ref: "#/$defs/fieldKey" },
+        label: { $ref: "#/$defs/shortText" },
+        widget: { const: "select" },
+        required: { type: "boolean" },
+        options: {
+          type: "array",
+          minItems: 1,
+          maxItems: 200,
+          uniqueItems: true,
+          items: { $ref: "#/$defs/shortText" }
+        },
+        default: { $ref: "#/$defs/shortText" }
+      }
+    }
+  }
+};
+
+// ../profile/src/validate.ts
+var PROFILE_VERSION = 1;
+var DEFAULT_CHECK_TIMEOUT_SECONDS = 30;
+var MAX_ISSUES = 50;
+var ajv = new import__.default({ strict: true, allErrors: true, discriminator: true, verbose: true });
+var validateAgainstSchema = ajv.compile(profile_schema_default);
+function validateProfileData(data) {
+  const versionIssue = checkVersion(data);
+  if (versionIssue) {
+    return { ok: false, issues: [versionIssue] };
+  }
+  if (!validateAgainstSchema(data)) {
+    const issues2 = dedupe((validateAgainstSchema.errors ?? []).map(mapAjvError)).slice(
+      0,
+      MAX_ISSUES
+    );
+    return { ok: false, issues: issues2 };
+  }
+  const issues = checkCrossReferences(data);
+  if (issues.length > 0) {
+    return { ok: false, issues: issues.slice(0, MAX_ISSUES) };
+  }
+  return { ok: true, profile: data };
+}
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function describeValue(value) {
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return String(value).slice(0, 50);
+  }
+  return Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
+}
+function checkVersion(data) {
+  if (!isRecord(data) || !("version" in data) || data.version === PROFILE_VERSION) {
+    return void 0;
+  }
+  return {
+    code: "unsupported-version",
+    path: "/version",
+    params: { found: describeValue(data.version), supported: PROFILE_VERSION }
+  };
+}
+function mapAjvError(error) {
+  const params = error.params;
+  const make = (code2, path3, issueParams) => issueParams ? { code: code2, path: path3, params: issueParams } : { code: code2, path: path3 };
+  switch (error.keyword) {
+    case "additionalProperties": {
+      const key = String(params.additionalProperty);
+      return make("unknown-key", `${error.instancePath}/${escapePointer(key)}`, { key });
+    }
+    case "required": {
+      const key = String(params.missingProperty);
+      return make("missing-key", `${error.instancePath}/${escapePointer(key)}`, { key });
+    }
+    case "discriminator": {
+      const tag = typeof params.tag === "string" ? params.tag : "rule";
+      const tagPath = `${error.instancePath}/${escapePointer(tag)}`;
+      const tagMissing = isRecord(error.data) && !(tag in error.data);
+      if (tagMissing) {
+        return make("missing-key", tagPath, { key: tag });
+      }
+      if (params.error === "mapping") {
+        const code2 = tag === "widget" ? "unknown-widget" : "unknown-rule";
+        return make(code2, tagPath, { value: describeValue(params.tagValue) });
+      }
+      return make("invalid-type", tagPath, { expected: "string" });
+    }
+    case "type":
+      return make("invalid-type", error.instancePath, { expected: String(params.type) });
+    default:
+      return make("invalid-value", error.instancePath, { constraint: error.keyword });
+  }
+}
+function escapePointer(segment) {
+  return segment.replaceAll("~", "~0").replaceAll("/", "~1");
+}
+function dedupe(issues) {
+  const seen = /* @__PURE__ */ new Set();
+  return issues.filter((issue) => {
+    const key = `${issue.code}\0${issue.path}`;
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+function checkCrossReferences(profile) {
+  const issues = [];
+  const ruleIds = /* @__PURE__ */ new Set();
+  (profile.checks?.rules ?? []).forEach((rule, index2) => {
+    if (ruleIds.has(rule.id)) {
+      issues.push({
+        code: "duplicate-id",
+        path: `/checks/rules/${String(index2)}/id`,
+        params: { id: rule.id }
+      });
+    }
+    ruleIds.add(rule.id);
+  });
+  const collectionIds = /* @__PURE__ */ new Set();
+  (profile.collections ?? []).forEach((collection, collectionIndex) => {
+    const collectionPath = `/collections/${String(collectionIndex)}`;
+    if (collectionIds.has(collection.id)) {
+      issues.push({
+        code: "duplicate-id",
+        path: `${collectionPath}/id`,
+        params: { id: collection.id }
+      });
+    }
+    collectionIds.add(collection.id);
+    const fieldKeys = /* @__PURE__ */ new Set();
+    (collection.fields ?? []).forEach((field, fieldIndex) => {
+      const fieldPath = `${collectionPath}/fields/${String(fieldIndex)}`;
+      if (fieldKeys.has(field.key)) {
+        issues.push({
+          code: "duplicate-field-key",
+          path: `${fieldPath}/key`,
+          params: { key: field.key }
+        });
+      }
+      fieldKeys.add(field.key);
+      if (field.widget === "select" && field.default !== void 0) {
+        if (!field.options.includes(field.default)) {
+          issues.push({ code: "invalid-default", path: `${fieldPath}/default` });
+        }
+      }
+    });
+  });
+  return issues;
+}
+
+// ../profile/src/parse.ts
+function parseProfile(text4) {
+  const lineCounter = new import_yaml4.LineCounter();
+  const document3 = (0, import_yaml4.parseDocument)(text4, {
+    lineCounter,
+    version: "1.2",
+    schema: "core",
+    uniqueKeys: true,
+    merge: false,
+    prettyErrors: false
+  });
+  const yamlIssues = collectYamlIssues(document3, lineCounter);
+  if (yamlIssues.length > 0) {
+    return { ok: false, issues: yamlIssues };
+  }
+  if (document3.contents === null) {
+    return { ok: false, issues: [{ code: "profile-empty", path: "" }] };
+  }
+  const result2 = validateProfileData(document3.toJS());
+  if (result2.ok) {
+    return result2;
+  }
+  return { ok: false, issues: result2.issues.map((issue) => locate(document3, lineCounter, issue)) };
+}
+function collectYamlIssues(document3, lineCounter) {
+  const issues = [];
+  for (const error of document3.errors) {
+    const code2 = error.code === "DUPLICATE_KEY" ? "yaml-duplicate-key" : "yaml-syntax";
+    issues.push({
+      code: code2,
+      path: "",
+      ...position2(lineCounter, error.pos[0]),
+      params: { yamlCode: error.code }
+    });
+  }
+  for (const warning of document3.warnings) {
+    if (warning.code !== "TAG_RESOLVE_FAILED") {
+      issues.push({
+        code: "yaml-unsupported-construct",
+        path: "",
+        ...position2(lineCounter, warning.pos[0]),
+        params: { construct: warning.code }
+      });
+    }
+  }
+  (0, import_yaml4.visit)(document3, (_key, node2) => {
+    const construct = unsupportedConstruct2(node2);
+    if (construct !== void 0 && (0, import_yaml4.isNode)(node2)) {
+      issues.push({
+        code: "yaml-unsupported-construct",
+        path: "",
+        ...position2(lineCounter, node2.range?.[0]),
+        params: { construct }
+      });
+    }
+  });
+  return issues;
+}
+function unsupportedConstruct2(node2) {
+  if ((0, import_yaml4.isAlias)(node2)) {
+    return "alias";
+  }
+  if ((0, import_yaml4.isNode)(node2)) {
+    if (node2.anchor !== void 0) {
+      return "anchor";
+    }
+    if (node2.tag !== void 0) {
+      return "tag";
+    }
+  }
+  return void 0;
+}
+function position2(lineCounter, offset) {
+  if (offset === void 0) {
+    return {};
+  }
+  const { line, col } = lineCounter.linePos(offset);
+  return { line, column: col };
+}
+function decodePointer(pointer) {
+  if (pointer === "") {
+    return [];
+  }
+  return pointer.slice(1).split("/").map((segment) => segment.replaceAll("~1", "/").replaceAll("~0", "~"));
+}
+function locate(document3, lineCounter, issue) {
+  const segments = decodePointer(issue.path);
+  if (issue.code === "unknown-key" && segments.length > 0) {
+    const key = segments[segments.length - 1];
+    const parent = document3.getIn(segments.slice(0, -1), true);
+    if ((0, import_yaml4.isMap)(parent)) {
+      const pair = parent.items.find((item) => (0, import_yaml4.isScalar)(item.key) && item.key.value === key);
+      const offset = (0, import_yaml4.isNode)(pair?.key) ? pair.key.range?.[0] : void 0;
+      if (offset !== void 0) {
+        return { ...issue, ...position2(lineCounter, offset) };
+      }
+    }
+  }
+  for (let depth = segments.length; depth >= 0; depth--) {
+    const node2 = document3.getIn(
+      segments.slice(0, depth).map((segment) => /^\d+$/.test(segment) ? Number(segment) : segment),
+      true
+    );
+    const offset = (0, import_yaml4.isNode)(node2) ? node2.range?.[0] : void 0;
+    if (offset !== void 0) {
+      return { ...issue, ...position2(lineCounter, offset) };
+    }
+  }
+  return issue;
+}
+
+// ../profile/src/load.ts
+var PROFILE_RELATIVE_PATH = ".lorequill/config.yaml";
+var MAX_PROFILE_BYTES = 256 * 1024;
+function fail(code2) {
+  return { ok: false, issues: [{ code: code2, path: "" }] };
+}
+function isNodeError(error) {
+  return error instanceof Error && "code" in error;
+}
+async function loadProfile(workspaceRoot) {
+  let realRoot;
+  let realFile;
+  try {
+    realRoot = await (0, import_promises3.realpath)(workspaceRoot);
+    realFile = await (0, import_promises3.realpath)(path2.join(realRoot, ...PROFILE_RELATIVE_PATH.split("/")));
+  } catch (error) {
+    return fail(
+      isNodeError(error) && (error.code === "ENOENT" || error.code === "ENOTDIR") ? "profile-not-found" : "profile-unreadable"
+    );
+  }
+  const profilePath = relativeInside(realRoot, realFile);
+  if (profilePath === void 0 || profilePath === "") {
+    return fail("profile-outside-workspace");
+  }
+  let buffer;
+  try {
+    if (!(await (0, import_promises3.stat)(realFile)).isFile()) {
+      return fail("profile-not-a-file");
+    }
+    const handle = await (0, import_promises3.open)(realFile, "r");
+    try {
+      const chunk = Buffer.alloc(MAX_PROFILE_BYTES + 1);
+      const { bytesRead } = await handle.read(chunk, 0, chunk.length, 0);
+      if (bytesRead > MAX_PROFILE_BYTES) {
+        return fail("profile-too-large");
+      }
+      buffer = chunk.subarray(0, bytesRead);
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return fail("profile-unreadable");
+  }
+  let text4;
+  try {
+    text4 = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+  } catch {
+    return fail("profile-invalid-encoding");
+  }
+  return parseProfile(text4);
+}
+
+// src/engine.ts
+var import_node_crypto = require("node:crypto");
+var import_node_path3 = require("node:path");
+var import_promises4 = require("node:timers/promises");
 
 // src/context.ts
 function createPage(path3, text4) {

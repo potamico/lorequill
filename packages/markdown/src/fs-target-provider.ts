@@ -1,6 +1,7 @@
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 import type { LinkTargetProvider, TargetKind } from "./link-target";
+import { relativeInside } from "./paths";
 
 /**
  * A {@link LinkTargetProvider} over the filesystem below `contentRoot` (an absolute path).
@@ -48,8 +49,7 @@ export function createFileSystemTargetProvider(contentRoot: string): LinkTargetP
     if (root === undefined || target === undefined) {
       return "missing";
     }
-    const fromRoot = relative(root, target);
-    if (fromRoot.startsWith(`..${sep}`) || fromRoot === ".." || /^[A-Za-z]:/.test(fromRoot)) {
+    if (relativeInside(root, target) === undefined) {
       return "outside";
     }
     try {

@@ -13,7 +13,10 @@ collects no telemetry.
   Enterprise Server) through VS Code's GitHub sign-in. External links in pages are never fetched.
 - **Credentials.** Tokens come from VS Code's authentication providers. Lorequill sends them only
   to the API of the verified host, and never stores or logs them. The profile cannot contain
-  credentials.
+  credentials. The GitHub sign-in asks for the scope `repo`, which allows access to all
+  repositories of your account; VS Code's GitHub sign-in offers no narrower scope for pull
+  requests. Lorequill uses it only for the repository of the remote, to find and create its
+  pull request.
 - **Logs.** The _Lorequill_ output channel contains operational metadata only: events, states,
   counts, and folder numbers. It never contains page text, front matter values, file or folder
   names, tokens, or full finding messages. Git and hook output is shown to you when a commit or

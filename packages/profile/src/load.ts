@@ -1,5 +1,6 @@
 import { open, realpath, stat } from "node:fs/promises";
 import * as path from "node:path";
+import { relativeInside } from "@lorequill/markdown";
 import type { ProfileIssueCode, ProfileResult } from "./issues";
 import { parseProfile } from "./parse";
 
@@ -15,16 +16,6 @@ function fail(code: ProfileIssueCode): ProfileResult {
 
 function isNodeError(error: unknown): error is NodeJS.ErrnoException {
   return error instanceof Error && "code" in error;
-}
-
-function isInside(root: string, target: string): boolean {
-  const relative = path.relative(root, target);
-  return (
-    relative !== "" &&
-    relative !== ".." &&
-    !relative.startsWith(`..${path.sep}`) &&
-    !path.isAbsolute(relative)
-  );
 }
 
 /**
@@ -48,7 +39,8 @@ export async function loadProfile(workspaceRoot: string): Promise<ProfileResult>
     );
   }
 
-  if (!isInside(realRoot, realFile)) {
+  const profilePath = relativeInside(realRoot, realFile);
+  if (profilePath === undefined || profilePath === "") {
     return fail("profile-outside-workspace");
   }
 

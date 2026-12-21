@@ -1,5 +1,6 @@
 import { realpath } from "node:fs/promises";
-import { isAbsolute, relative, sep } from "node:path";
+import { relative } from "node:path";
+import { relativeInside } from "@lorequill/markdown";
 import * as vscode from "vscode";
 import { GitBinary } from "../core/git/git-process";
 import {
@@ -179,11 +180,10 @@ export class GitAdapter implements vscode.Disposable {
       if (change.status === STATUS_IGNORED) {
         return;
       }
-      const path = relative(root, change.uri.fsPath);
-      if (path === "" || path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path)) {
+      const key = relativeInside(root, change.uri.fsPath);
+      if (key === undefined || key === "") {
         return;
       }
-      const key = path.split(sep).join("/");
       const entry = files.get(key) ?? { staged: false, unstaged: false, untracked: false };
       if (staged) {
         entry.staged = true;
@@ -427,10 +427,8 @@ async function isInside(root: string, path: string): Promise<boolean> {
   for (;;) {
     try {
       const real = await realpath(existing);
-      const inside = relative(root, rest === "" ? real : `${real}${rest}`);
-      return (
-        inside !== "" && inside !== ".." && !inside.startsWith(`..${sep}`) && !isAbsolute(inside)
-      );
+      const inside = relativeInside(root, rest === "" ? real : `${real}${rest}`);
+      return inside !== undefined && inside !== "";
     } catch {
       const parent = existing.replace(/[\\/][^\\/]*$/, "");
       if (parent === existing || parent === "") {

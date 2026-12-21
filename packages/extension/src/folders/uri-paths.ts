@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import type * as vscode from "vscode";
-import { relativeInside } from "../core/paths";
+import { relativeInside } from "@lorequill/markdown";
 
 /**
  * The path of `uri` relative to the folder or content root `root`, with `/` separators, or

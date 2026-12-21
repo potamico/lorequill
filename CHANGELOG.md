@@ -11,6 +11,19 @@ the check engine, the CLI, and the GitHub Action. The format follows
 
 - The Marketplace and Open VSX page shows a screenshot of the page editor.
 
+### Fixed
+
+- A Git hook or credential helper that hangs no longer keeps **Commit** or another Git action
+  waiting past its time limit.
+- Unsaved changes to a page whose file name starts with two dots, such as `..notes.md`, are now
+  checked, and on Windows, a file on another drive no longer counts as part of a workspace folder.
+
+### Security
+
+- **Submit for review** takes the GitHub Enterprise Server only from `github-enterprise.uri` in your
+  user settings. A value in the workspace settings, which come with the repository, is ignored.
+- A Ctrl+click on a link no longer opens a file that a symbolic link leads out of the folder.
+
 ## [0.5.0] - 2026-12-20
 
 ### Added

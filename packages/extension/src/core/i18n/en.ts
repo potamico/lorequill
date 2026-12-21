@@ -91,6 +91,8 @@ export const en = {
     "This workspace is not trusted, so the Lorequill page editor is not available. Use Open as Text, or trust the workspace.",
   "editor.link.notFound": 'The link target "{target}" was not found.',
   "editor.link.anchorNotFound": 'There is no heading with the anchor "#{anchor}".',
+  "editor.link.outside":
+    'The link target "{target}" leads out of the folder through a symbolic link.',
   "editor.link.unsupported": 'Lorequill cannot open the link "{target}".',
   "editor.label.toolbar": "Formatting",
   "editor.label.undo": "Undo",

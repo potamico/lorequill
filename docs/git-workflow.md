@@ -68,7 +68,8 @@ pull request, or updates the open one of the same branch:
    moves only if both branches still point at the commit it branched from, atomically; the reflog
    keeps the old position.
 2. It uses the remote of the branch's upstream, otherwise `origin`, otherwise asks. The remote must
-   be on github.com or on the GitHub Enterprise Server set in `github-enterprise.uri`, and your
+   be on github.com or on the GitHub Enterprise Server set in `github-enterprise.uri` of your user
+   settings (a value in the workspace settings is ignored, since it comes with the repository), and your
    account must be able to push to it. Fork workflows are not supported yet.
 3. It fetches the base branch and lists every commit of the branch that is not on it: a pull
    request contains all of them, not only the last commit. It shows the destination, whether a
