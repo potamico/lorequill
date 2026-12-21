@@ -116,6 +116,11 @@
         "category": "Lorequill"
       },
       {
+        "command": "lorequill.editor.insertAdmonition",
+        "title": "%lorequill.command.insertAdmonition%",
+        "category": "Lorequill"
+      },
+      {
         "command": "lorequill.editor.replace",
         "title": "%lorequill.command.replace%",
         "category": "Lorequill"
@@ -418,6 +423,10 @@
         },
         {
           "command": "lorequill.editor.replace",
+          "when": "activeCustomEditorId == 'lorequill.pageEditor' && isWorkspaceTrusted"
+        },
+        {
+          "command": "lorequill.editor.insertAdmonition",
           "when": "activeCustomEditorId == 'lorequill.pageEditor' && isWorkspaceTrusted"
         },
         {

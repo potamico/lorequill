@@ -12,6 +12,7 @@
   "lorequill.command.openInEditor": "Im Lorequill-Editor öffnen",
   "lorequill.command.openAsText": "Als Text öffnen",
   "lorequill.command.find": "In Seite suchen",
+  "lorequill.command.insertAdmonition": "Hinweisblock oder Tabs einfügen...",
   "lorequill.command.replace": "In Seite ersetzen",
   "lorequill.editor.displayName": "Lorequill-Seiteneditor",
   "lorequill.command.undo": "In Seite rückgängig",

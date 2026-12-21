@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   insertHorizontalRule,
   insertLink,
+  insertAdmonition,
+  insertContentTabs,
   insertTable,
   toggleBlock,
   toggleCodeBlock,
@@ -146,6 +148,9 @@ describe("code blocks and inserted blocks", () => {
 
   it("inserts a horizontal rule and a table on their own lines", () => {
     expect(run("Text|", (state) => insertHorizontalRule(state))).toBe("Text\n\n---\n|");
+    // On an empty line right below text, a blank line keeps the rule from making it a heading.
+    expect(run("Text\n|", (state) => insertHorizontalRule(state))).toBe("Text\n\n---\n|");
+    expect(run("Text\n\n|", (state) => insertHorizontalRule(state))).toBe("Text\n\n---\n|");
     expect(run("|", (state) => insertTable(state, ["A", "Long header"]))).toBe(
       "| A   | Long header |\n| --- | ----------- |\n|     |             |\n|",
     );
@@ -163,6 +168,65 @@ describe("code blocks and inserted blocks", () => {
     });
     const result = state.update(insertHorizontalRule(state)).state;
     expect(result.sliceDoc()).toBe("a\r\n\r\n---\r\n");
+  });
+});
+
+describe("Material containers", () => {
+  it("inserts an admonition with its text selected", () => {
+    expect(run("|", (state) => insertAdmonition(state, "note"))).toBe("!!! note\n    [[Text]]\n");
+    expect(run("Intro|", (state) => insertAdmonition(state, "tip", { placeholder: "Hint" }))).toBe(
+      "Intro\n\n!!! tip\n    [[Hint]]\n",
+    );
+    expect(run("Intro\n|", (state) => insertAdmonition(state, "note"))).toBe(
+      "Intro\n\n!!! note\n    [[Text]]\n",
+    );
+    expect(run("|", (state) => insertAdmonition(state, "warning", { collapsible: true }))).toBe(
+      "??? warning\n    [[Text]]\n",
+    );
+  });
+
+  it("puts the selected lines into the admonition, indented", () => {
+    expect(
+      run("Intro\n\n[[One\n\nTwo]]\n\nEnd", (state) => insertAdmonition(state, "danger")),
+    ).toBe("Intro\n\n!!! danger\n    One\n\n    Two|\n\nEnd");
+    // Partly selected lines count whole; text right before or after is kept apart.
+    expect(run("Be[[fore\nIn]]side\nAfter", (state) => insertAdmonition(state, "info"))).toBe(
+      "!!! info\n    Before\n    Inside\n|\nAfter",
+    );
+    expect(run("Before\n[[x]]", (state) => insertAdmonition(state, "note"))).toBe(
+      "Before\n\n!!! note\n    x|",
+    );
+  });
+
+  it("keeps the indentation of selected lines in a list item", () => {
+    expect(run("- Item\n\n  [[Text]]\n", (state) => insertAdmonition(state, "example"))).toBe(
+      "- Item\n\n  !!! example\n      Text|\n",
+    );
+  });
+
+  it("does not take the line where a selection ends at its start", () => {
+    expect(run("[[One\n]]Two", (state) => insertAdmonition(state, "note"))).toBe(
+      "!!! note\n    One\n|\nTwo",
+    );
+  });
+
+  it("inserts two content tabs, with the selection in the first", () => {
+    expect(run("|", (state) => insertContentTabs(state, ["A", "B"]))).toBe(
+      '=== "A"\n\n    [[Text]]\n\n=== "B"\n\n    Text\n',
+    );
+    expect(run("[[Body]]", (state) => insertContentTabs(state, ['Say "hi"', "B"]))).toBe(
+      '=== "Say \'hi\'"\n\n    Body\n\n=== "B"\n\n    Text|',
+    );
+  });
+
+  it("uses the document's line break", () => {
+    const state = EditorState.create({
+      doc: "a",
+      selection: EditorSelection.range(0, 1),
+      extensions: EditorState.lineSeparator.of("\r\n"),
+    });
+    const result = state.update(insertContentTabs(state)).state;
+    expect(result.sliceDoc()).toBe('=== "Tab 1"\r\n\r\n    a\r\n\r\n=== "Tab 2"\r\n\r\n    Text');
   });
 });
 

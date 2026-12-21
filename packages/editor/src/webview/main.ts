@@ -163,6 +163,9 @@ window.addEventListener("message", (event: MessageEvent) => {
         managed = value;
         toolbar?.showManaged(value);
       },
+      openAdmonitionMenu: () => {
+        toolbar?.openAdmonitionMenu();
+      },
     });
   }
 });

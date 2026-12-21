@@ -12,6 +12,7 @@
   "lorequill.command.openInEditor": "Open in Lorequill Editor",
   "lorequill.command.openAsText": "Open as Text",
   "lorequill.command.find": "Find in Page",
+  "lorequill.command.insertAdmonition": "Insert Admonition or Tabs...",
   "lorequill.command.replace": "Replace in Page",
   "lorequill.editor.displayName": "Lorequill Page Editor",
   "lorequill.command.undo": "Undo in Page",
