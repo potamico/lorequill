@@ -89,6 +89,12 @@ export const deCH: Catalog = {
     "Diesem Arbeitsbereich wird nicht vertraut, deshalb ist der Lorequill-Seiteneditor nicht verfügbar. Verwende «Als Text öffnen», oder vertraue dem Arbeitsbereich.",
   "editor.link.notFound": "Das Linkziel «{target}» wurde nicht gefunden.",
   "editor.link.anchorNotFound": "Es gibt keine Überschrift mit dem Anker «#{anchor}».",
+  "editor.image.altPlaceholder": "Bildbeschreibung",
+  "editor.image.tooLarge": "Ein Bild grösser als {limit} MB wurde nicht eingefügt.",
+  "editor.image.unsupported":
+    "Nur PNG-, JPEG-, GIF- und WebP-Bilder lassen sich einfügen. Andere Dateien wurden ausgelassen.",
+  "editor.image.failed":
+    "Ein Bild konnte nicht neben der Seite oder im Bildordner des Profils gespeichert werden.",
   "editor.link.outside":
     "Das Linkziel «{target}» führt über einen symbolischen Link aus dem Ordner hinaus.",
   "editor.link.unsupported": "Lorequill kann den Link «{target}» nicht öffnen.",

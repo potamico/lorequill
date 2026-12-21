@@ -182,12 +182,30 @@ export type HostMessage =
   | { readonly type: "flush"; readonly token: number }
   /** Insert Link: replace the selection with a link the author chose (§10). */
   | { readonly type: "insertLink"; readonly text: string; readonly destination: string }
+  /**
+   * Answer to `insertImages` and `dropUris`: the stored or found images, to be inserted at the
+   * cursor as `![alt](...)` (#68). The alt text is escaped like link text: a proposal from the
+   * file name, or a placeholder that a single inserted image gets selected for typing over.
+   */
+  | { readonly type: "insertImages"; readonly images: readonly ImageLink[] }
   /** Answer to `complete`: link destinations or anchors, with the page title as detail. */
   | {
       readonly type: "completions";
       readonly id: number;
       readonly items: readonly CompletionItem[];
     };
+
+/** An image the host stored or found, as the webview inserts it. */
+export interface ImageLink {
+  readonly alt: string;
+  readonly destination: string;
+}
+
+/** An image file pasted or dropped into the editor, with the name it came with, if any. */
+export interface ImageFile {
+  readonly name: string;
+  readonly data: Uint8Array;
+}
 
 /** A suggestion for a link destination: the text to insert and a description. */
 export interface CompletionItem {
@@ -236,6 +254,17 @@ export type WebviewMessage =
   /** Insert Link was invoked; the selected text is the proposed display text. */
   | { readonly type: "insertLink"; readonly selection: string }
   /**
+   * Image files were pasted or dropped: the host stores them and answers with `insertImages`.
+   * `tooLarge` counts the files left out because they exceed `LIMITS.maxImageBytes`.
+   */
+  | {
+      readonly type: "insertImages";
+      readonly files: readonly ImageFile[];
+      readonly tooLarge: number;
+    }
+  /** Files were dropped from VS Code's Explorer: their URIs, for the host to link or copy. */
+  | { readonly type: "dropUris"; readonly uris: readonly string[] }
+  /**
    * Completion inside a link destination: pages, or with `anchorsOf` the anchors of that page
    * (as written in the destination before `#`; empty for the current page).
    */
@@ -250,6 +279,9 @@ export const LIMITS = {
   maxCompletions: 5000,
   maxLinkText: 1000,
   maxKeywords: 100,
+  maxImages: 20,
+  maxImageBytes: 20 * 1024 * 1024,
+  maxFileName: 255,
 } as const;
 
 type Shape = Record<string, unknown>;
@@ -365,6 +397,31 @@ function hasControlCharacter(text: string): boolean {
   return false;
 }
 
+function isImageFile(value: unknown): value is ImageFile {
+  return (
+    isShape(value) &&
+    hasOnlyKeys(value, ["name", "data"]) &&
+    typeof value.name === "string" &&
+    value.name.length <= LIMITS.maxFileName &&
+    !hasControlCharacter(value.name) &&
+    value.data instanceof Uint8Array &&
+    value.data.byteLength > 0 &&
+    value.data.byteLength <= LIMITS.maxImageBytes
+  );
+}
+
+function isImageLink(value: unknown): value is ImageLink {
+  return (
+    isShape(value) &&
+    hasOnlyKeys(value, ["alt", "destination"]) &&
+    typeof value.alt === "string" &&
+    value.alt.length <= LIMITS.maxLinkText &&
+    !hasControlCharacter(value.alt) &&
+    typeof value.destination === "string" &&
+    isLinkTarget(value.destination)
+  );
+}
+
 function isPageLocation(value: unknown): value is PageLocation {
   if (
     !isShape(value) ||
@@ -447,6 +504,26 @@ export function parseWebviewMessage(value: unknown): WebviewMessage | undefined 
     value.selection.length <= LIMITS.maxLinkText
   ) {
     return { type: "insertLink", selection: value.selection };
+  }
+  if (
+    value.type === "insertImages" &&
+    hasOnlyKeys(value, ["type", "files", "tooLarge"]) &&
+    Array.isArray(value.files) &&
+    value.files.length <= LIMITS.maxImages &&
+    value.files.every(isImageFile) &&
+    isCount(value.tooLarge)
+  ) {
+    return { type: "insertImages", files: value.files, tooLarge: value.tooLarge };
+  }
+  if (
+    value.type === "dropUris" &&
+    hasOnlyKeys(value, ["type", "uris"]) &&
+    Array.isArray(value.uris) &&
+    value.uris.length > 0 &&
+    value.uris.length <= LIMITS.maxImages &&
+    value.uris.every((uri) => typeof uri === "string" && isLinkTarget(uri))
+  ) {
+    return { type: "dropUris", uris: value.uris as string[] };
   }
   if (
     value.type === "complete" &&
@@ -540,6 +617,13 @@ export function parseHostMessage(value: unknown): HostMessage | undefined {
         typeof value.destination === "string" &&
         value.destination.length <= LIMITS.maxLinkTarget
         ? { type: "insertLink", text: value.text, destination: value.destination }
+        : undefined;
+    case "insertImages":
+      return hasOnlyKeys(value, ["type", "images"]) &&
+        Array.isArray(value.images) &&
+        value.images.length <= LIMITS.maxImages &&
+        value.images.every(isImageLink)
+        ? { type: "insertImages", images: value.images }
         : undefined;
     case "completions":
       return hasOnlyKeys(value, ["type", "id", "items"]) &&

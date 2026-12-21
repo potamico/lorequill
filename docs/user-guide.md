@@ -231,6 +231,15 @@ editors (**Open in Lorequill Editor** / **Open as Text**).
   There, VS Code's own Markdown path completion may add plain path suggestions; turn it off with
   the setting `markdown.suggest.paths.enabled` if you like. Ctrl+click on a link opens the linked
   page at its heading.
+- **Images.** Paste a screenshot, or drop image files into the editor; VS Code needs Shift held
+  while you drop. Lorequill stores each image next to the page, named after it: `setup.md` gets
+  `setup-1.png`, then `setup-2.png`, and an existing file is never replaced. To keep images in one
+  directory instead, set `content.images` in the profile, for example `images: assets`. The image
+  link is inserted with its alt text selected: type a short description of the image for readers
+  who cannot see it. An image dropped from VS Code's Explorer that already lies in the content
+  root is linked where it is; one from outside is copied. PNG, JPEG, GIF, and WebP images up to
+  20 MB are supported. Undo removes the link; the stored file stays, so delete it if you no longer
+  need it.
 
 Material for MkDocs syntax (admonitions, collapsible blocks, content tabs, attribute lists,
 snippets) is kept exactly as written. The preview approximates it and never runs scripts, shows

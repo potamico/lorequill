@@ -57,6 +57,14 @@ const editor = new PageEditor(editorElement, completions, {
   linkClicked: (target) => {
     actions.openLink(target);
   },
+  imageInput: {
+    images: (files, tooLarge) => {
+      actions.sendImages(files, tooLarge);
+    },
+    uris: (uris) => {
+      actions.sendImageUris(uris);
+    },
+  },
 });
 
 const preview = new PreviewPane({

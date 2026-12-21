@@ -7,6 +7,7 @@ import {
   type PageLocation,
   type TextChange,
   type WebviewMessage,
+  type ImageFile,
 } from "@lorequill/editor";
 import * as vscode from "vscode";
 import { readSettings } from "./editor-settings";
@@ -34,6 +35,14 @@ export interface SessionHost {
   insertLink(session: EditorSession, selection: string): Promise<void>;
   /** Link completion inside a destination. */
   complete(session: EditorSession, id: number, anchorsOf: string | undefined): Promise<void>;
+  /** Pasted or dropped images: stores them and sends their links to the webview. */
+  insertImages(
+    session: EditorSession,
+    files: readonly ImageFile[],
+    tooLarge: number,
+  ): Promise<void>;
+  /** Images dropped from VS Code's Explorer: links or copies them. */
+  dropUris(session: EditorSession, uris: readonly string[]): Promise<void>;
   /** The page's place in its content root, for images in the rendered preview. */
   pageLocation(session: EditorSession, webview: vscode.Webview): PageLocation | undefined;
   /** Whether the page belongs to a folder with a ready profile (managed editing). */
@@ -232,6 +241,12 @@ export class EditorSession implements EditorSessionProbe {
         return;
       case "complete":
         void this.host.complete(this, message.id, message.anchorsOf);
+        return;
+      case "insertImages":
+        void this.host.insertImages(this, message.files, message.tooLarge);
+        return;
+      case "dropUris":
+        void this.host.dropUris(this, message.uris);
         return;
       case "edit":
         await this.applyWebviewEdit(message);

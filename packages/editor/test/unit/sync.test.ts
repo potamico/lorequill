@@ -266,6 +266,43 @@ describe("message validation", () => {
     expect(parseWebviewMessage({ type: "openLink", target: 1 })).toBeUndefined();
   });
 
+  it("accepts pasted images and dropped URIs within their limits (#68)", () => {
+    const file = { name: "shot.png", data: new Uint8Array([1, 2, 3]) };
+    expect(parseWebviewMessage({ type: "insertImages", files: [file], tooLarge: 1 })).toEqual({
+      type: "insertImages",
+      files: [file],
+      tooLarge: 1,
+    });
+    expect(parseWebviewMessage({ type: "dropUris", uris: ["file:///a/b.png"] })).toEqual({
+      type: "dropUris",
+      uris: ["file:///a/b.png"],
+    });
+    for (const message of [
+      { type: "insertImages", files: [{ ...file, data: [1, 2, 3] }], tooLarge: 0 },
+      { type: "insertImages", files: [{ ...file, data: new Uint8Array() }], tooLarge: 0 },
+      { type: "insertImages", files: [{ ...file, name: "a\nb.png" }], tooLarge: 0 },
+      { type: "insertImages", files: [{ ...file, path: "/etc/passwd" }], tooLarge: 0 },
+      { type: "insertImages", files: Array.from({ length: 21 }, () => file), tooLarge: 0 },
+      { type: "insertImages", files: [file], tooLarge: -1 },
+      { type: "dropUris", uris: [] },
+      { type: "dropUris", uris: ["file:///a\n.png"] },
+      { type: "dropUris", uris: Array.from({ length: 21 }, () => "file:///a.png") },
+    ]) {
+      expect(parseWebviewMessage(message), JSON.stringify(message)).toBeUndefined();
+    }
+    const images = [{ alt: "Diagram", destination: "setup-1.png" }];
+    expect(parseHostMessage({ type: "insertImages", images })).toEqual({
+      type: "insertImages",
+      images,
+    });
+    expect(
+      parseHostMessage({ type: "insertImages", images: [{ alt: "a\nb", destination: "x.png" }] }),
+    ).toBeUndefined();
+    expect(
+      parseHostMessage({ type: "insertImages", images: [{ alt: "a", destination: "" }] }),
+    ).toBeUndefined();
+  });
+
   it("rejects malformed, extended, overlapping, or hostile webview messages", () => {
     const change = { from: { line: 0, character: 2 }, to: { line: 0, character: 4 }, text: "x" };
     for (const message of [

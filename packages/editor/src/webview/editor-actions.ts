@@ -1,7 +1,14 @@
 import { openSearchPanel } from "@codemirror/search";
 import type { EditorView } from "@codemirror/view";
-import { insertPageLink } from "../formatting";
-import { isLinkTarget, LIMITS, type HostAction, type TableCommand } from "../protocol";
+import { insertImageLinks, insertPageLink } from "../formatting";
+import {
+  isLinkTarget,
+  LIMITS,
+  type HostAction,
+  type ImageFile,
+  type ImageLink,
+  type TableCommand,
+} from "../protocol";
 import type { SyncClient } from "../sync-client";
 import { TABLE_ACTIONS, type EditCommand } from "../table-commands";
 import type { PreviewPane } from "./preview-pane";
@@ -56,6 +63,24 @@ export class EditorActions {
   insertChosenLink(text: string, destination: string): void {
     this.modes.ensureEditing();
     this.format((state) => insertPageLink(state, text, destination));
+  }
+
+  /** Pasted or dropped image files go to the host to be stored (#68). */
+  sendImages(files: readonly ImageFile[], tooLarge: number): void {
+    this.client.flushNow();
+    post({ type: "insertImages", files, tooLarge });
+  }
+
+  /** Images dropped from VS Code's Explorer go to the host to be linked or copied (#68). */
+  sendImageUris(uris: readonly string[]): void {
+    this.client.flushNow();
+    post({ type: "dropUris", uris });
+  }
+
+  /** The answer of the host to `insertImages` and `dropUris`. */
+  insertImages(images: readonly ImageLink[]): void {
+    this.modes.ensureEditing();
+    this.format((state) => insertImageLinks(state, images));
   }
 
   /** Asks the host to open the target of a link (§8). */

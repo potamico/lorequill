@@ -9,6 +9,7 @@ export function profileYaml(options: {
   include?: string;
   exclude?: string;
   drafts?: string;
+  images?: string;
 }): string {
   const lines = ["version: 1"];
   if (options.locale) {
@@ -24,6 +25,9 @@ export function profileYaml(options: {
   }
   if (options.drafts) {
     lines.push(`  drafts: [${options.drafts}]`);
+  }
+  if (options.images) {
+    lines.push(`  images: ${options.images}`);
   }
   return `${lines.join("\n")}\n`;
 }

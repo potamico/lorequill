@@ -1,5 +1,6 @@
 import * as assert from "node:assert/strict";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { profileYaml } from "../../workspaces";
@@ -14,6 +15,8 @@ import {
 } from "../support";
 
 const VIEW_TYPE = "lorequill.pageEditor";
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 function folderPath(): string {
   const folder = vscode.workspace.workspaceFolders?.[0];
@@ -180,6 +183,111 @@ suite("Plain editing (folder without a profile)", () => {
       () => contextOf(probe),
       (context) => context?.managed === false,
     );
+  });
+
+  test("stores pasted images next to the page or in the profile's directory (#68)", async () => {
+    api = await activateExtension();
+    const probe = await session(api, first());
+    const png = [...PNG_SIGNATURE, 1, 2, 3];
+    const images = (): Sent[] => probe.sent.filter(({ type }) => type === "insertImages");
+    const paste = async (name: string, data: readonly number[]): Promise<void> => {
+      await probe.receive({
+        type: "insertImages",
+        files: [{ name, data: new Uint8Array(data) }],
+        tooLarge: 0,
+      });
+    };
+    const answer = async (count: number): Promise<unknown> =>
+      (await waitFor("the image links", images, (sent) => sent.length === count)).at(-1)?.images;
+    const created: string[] = [];
+    const outside = await mkdtemp(path.join(tmpdir(), "lorequill-image-"));
+    try {
+      // Without a profile, the image goes next to the page; an existing file is never replaced.
+      created.push(path.join(folderPath(), "notes", "first-1.png"));
+      await writeFile(created[0] ?? "", "taken");
+      created.push(path.join(folderPath(), "notes", "first-2.png"));
+      await paste("image.png", png);
+      assert.deepEqual(await answer(1), [{ alt: "Image description", destination: "first-2.png" }]);
+      assert.equal(await readFile(created[0] ?? "", "utf8"), "taken");
+      assert.deepEqual([...(await readFile(created[1] ?? ""))], png);
+
+      // Content that is no supported image is not stored, whatever its name.
+      const before = await readdir(path.join(folderPath(), "notes"));
+      await paste("evil.png", [...new TextEncoder().encode("<svg onload=alert(1)>")]);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      assert.equal(images().length, 1);
+      assert.deepEqual(await readdir(path.join(folderPath(), "notes")), before);
+
+      // With content.images, images go to that directory below the content root.
+      await mkdir(path.dirname(profile()), { recursive: true });
+      await writeFile(profile(), profileYaml({ locale: "en", root: "notes", images: "assets" }));
+      await waitFor(
+        "the editor to become managed",
+        () => contextOf(probe),
+        (c) => c?.managed === true,
+      );
+      created.push(path.join(folderPath(), "notes", "assets"));
+      await paste("network-overview.png", png);
+      assert.deepEqual(await answer(2), [
+        { alt: "network overview", destination: "assets/first-1.png" },
+      ]);
+      assert.deepEqual([...(await readFile(path.join(created[2] ?? "", "first-1.png")))], png);
+
+      // An image dropped from the Explorer inside the content root is linked where it is; one
+      // from outside is copied.
+      await writeFile(path.join(outside, "flow.png"), new Uint8Array(png));
+      await probe.receive({
+        type: "dropUris",
+        uris: [
+          vscode.Uri.file(created[1] ?? "").toString(),
+          vscode.Uri.file(path.join(outside, "flow.png")).toString(),
+        ],
+      });
+      assert.deepEqual(await answer(3), [
+        { alt: "first 2", destination: "first-2.png" },
+        { alt: "flow", destination: "assets/first-2.png" },
+      ]);
+    } finally {
+      await rm(path.dirname(profile()), { recursive: true, force: true });
+      // The next tests expect a folder without a profile.
+      await waitFor(
+        "the editor to become plain again",
+        () => contextOf(probe),
+        (c) => c?.managed === false,
+      );
+      for (const file of created) {
+        await rm(file, { recursive: true, force: true });
+      }
+      await rm(outside, { recursive: true, force: true });
+    }
+  });
+
+  test("never stores an image through a symbolic link out of the folder (#68)", async function () {
+    api = await activateExtension();
+    const outside = await mkdtemp(path.join(tmpdir(), "lorequill-escape-"));
+    const link = path.join(folderPath(), "notes", "linked");
+    try {
+      await writeFile(path.join(outside, "page.md"), "# Outside\n");
+      try {
+        await symlink(outside, link, "dir");
+      } catch {
+        // Creating symbolic links needs a privilege on Windows.
+        this.skip();
+      }
+      const probe = await session(api, vscode.Uri.file(path.join(link, "page.md")));
+      await probe.receive({
+        type: "insertImages",
+        files: [{ name: "image.png", data: new Uint8Array([...PNG_SIGNATURE, 1]) }],
+        tooLarge: 0,
+      });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      assert.equal(probe.sent.filter(({ type }) => type === "insertImages").length, 0);
+      assert.deepEqual(await readdir(outside), ["page.md"]);
+    } finally {
+      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+      await rm(link, { force: true });
+      await rm(outside, { recursive: true, force: true });
+    }
   });
 
   test("creates a minimal profile that shows the pages, and never replaces it", async () => {
