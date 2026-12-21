@@ -9,7 +9,7 @@ import type { Html, Parents } from "mdast";
 import { defaultSchema, sanitize, type Schema } from "hast-util-sanitize";
 import { toHtml } from "hast-util-to-html";
 import { toHast, type Handler, type Handlers, type State } from "mdast-util-to-hast";
-import { resolveLinkDestination } from "@lorequill/markdown/link-target";
+import { imageSource } from "./image-source";
 import { parseMarkdown, type Container } from "@lorequill/markdown/parse";
 import { ADMONITION_ICONS, admonitionFamily } from "./admonition-syntax";
 import { highlightCodeBlock } from "./code-languages";
@@ -345,13 +345,10 @@ function rewriteLink(link: Element): void {
 function rewriteImage(image: Element, context: PreviewContext): Element | undefined {
   const src = image.properties.src;
   const alt = typeof image.properties.alt === "string" ? image.properties.alt : "";
-  if (typeof src === "string" && context.pagePath !== undefined && context.resourceBase) {
-    const destination = resolveLinkDestination(context.pagePath, src);
-    if (destination.kind === "path") {
-      image.properties.src =
-        context.resourceBase + destination.path.split("/").map(encodeURIComponent).join("/");
-      return undefined;
-    }
+  const source = typeof src === "string" ? imageSource(context, src) : undefined;
+  if (source !== undefined) {
+    image.properties.src = source;
+    return undefined;
   }
   return {
     type: "element",

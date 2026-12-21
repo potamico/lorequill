@@ -239,7 +239,10 @@ editors (**Open in Lorequill Editor** / **Open as Text**).
   who cannot see it. An image dropped from VS Code's Explorer that already lies in the content
   root is linked where it is; one from outside is copied. PNG, JPEG, GIF, and WebP images up to
   20 MB are supported. Undo removes the link; the stored file stays, so delete it if you no longer
-  need it.
+  need it. In **Edit**, an image is shown below the line of its Markdown, which is set smaller
+  until you click it or the image. Like the preview, the editor shows only images from the
+  content root and never loads images from the internet; an image that cannot be loaded shows
+  its alt text.
 
 Material for MkDocs syntax (admonitions, collapsible blocks, content tabs, attribute lists,
 snippets) is kept exactly as written. The preview approximates it and never runs scripts, shows

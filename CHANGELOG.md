@@ -16,6 +16,8 @@ the check engine, the CLI, and the GitHub Action. The format follows
   or in the directory set by the new profile key `content.images`, and inserts its link with the
   alt text selected. Images dropped from the Explorer that already lie in the content root are
   linked where they are (#68).
+- **Edit** shows local images below the line of their Markdown, loaded like those of the preview:
+  only from the content root, never from the internet.
 
 ### Fixed
 
