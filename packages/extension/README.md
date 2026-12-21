@@ -7,6 +7,8 @@ trusted local Git clone, without leaving VS Code. The repository stays the only 
 declarative profile, `.lorequill/config.yaml`, defines page collections and checks, and the same
 check engine runs in the editor and in CI.
 
+![The Lorequill page editor in Both: the page as rendered Markdown on the left, where it is edited, and the approximate preview of the published site on the right. The page shows a heading, a tip admonition, a table, content tabs with code, and a collapsible note.](images/editor.png)
+
 ## Features
 
 - **Pages** view: the pages of the content root, with titles from front matter or headings, a

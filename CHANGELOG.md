@@ -7,6 +7,10 @@ the check engine, the CLI, and the GitHub Action. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Marketplace and Open VSX page shows a screenshot of the page editor.
+
 ## [0.5.0] - 2026-12-20
 
 ### Added

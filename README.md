@@ -7,6 +7,8 @@ trusted local Git clone, without leaving VS Code. The repository stays the only 
 A declarative repository profile defines page collections and checks, and the same check engine
 runs locally and in CI.
 
+![The Lorequill page editor in Both: the page as rendered Markdown on the left, where it is edited, and the approximate preview of the published site on the right.](packages/extension/images/editor.png)
+
 > **Status: pre-release.** The MVP features are implemented: Pages tree, page editor with live
 > preview, Properties view, page creation and links, checks in the editor and in CI, Commit with
 > its automatic check, and Submit for review on GitHub. 0.2.0 is the first release; versions stay
