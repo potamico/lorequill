@@ -124,20 +124,21 @@ get what they need from the others as parameters or callbacks.
 
 Run these from the repository root.
 
-| Command                    | Purpose                                                                          |
-| -------------------------- | -------------------------------------------------------------------------------- |
-| `npm run build`            | Bundle the extension, the CLI, and the Action (`action/dist`) with esbuild       |
-| `npm run typecheck`        | Type-check all sources and tests (strict mode)                                   |
-| `npm run lint`             | Run ESLint (type-aware rules)                                                    |
-| `npm run format:check`     | Check formatting with Prettier                                                   |
-| `npm run format`           | Apply Prettier formatting                                                        |
-| `npm run test:unit`        | Run Vitest unit and fixture tests                                                |
-| `npm run test:coverage`    | Run the unit tests and report which code they reach, per directory               |
-| `npm run test:integration` | Build, then run VS Code extension-host tests with `@vscode/test-electron`        |
-| `npm run test:webview`     | Run the editor webview tests in Chromium with Playwright (after `npm run build`) |
-| `npm test`                 | Run unit tests, then integration tests                                           |
-| `npm run verify`           | Typecheck, lint, format check, build, and unit tests (no VS Code needed)         |
-| `npm run package`          | Build and verify the VSIX in `dist/` (see [`release.md`](release.md))            |
+| Command                    | Purpose                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run build`            | Bundle the extension, the CLI, and the Action (`action/dist`) with esbuild                    |
+| `npm run typecheck`        | Type-check all sources and tests (strict mode)                                                |
+| `npm run lint`             | Run ESLint (type-aware rules)                                                                 |
+| `npm run format:check`     | Check formatting with Prettier                                                                |
+| `npm run format`           | Apply Prettier formatting                                                                     |
+| `npm run test:unit`        | Run Vitest unit and fixture tests                                                             |
+| `npm run test:coverage`    | Run the unit tests and report which code they reach, per directory                            |
+| `npm run test:integration` | Build, then run VS Code extension-host tests with `@vscode/test-electron`                     |
+| `npm run test:webview`     | Run the editor webview tests in Chromium with Playwright (after `npm run build`)              |
+| `npm test`                 | Run unit tests, then integration tests                                                        |
+| `npm run verify`           | Typecheck, lint, format check, build, and unit tests (no VS Code needed)                      |
+| `npm run package`          | Build and verify the VSIX in `dist/` (see [`release.md`](release.md))                         |
+| `npm run screenshots`      | Build and take the screenshot of the Marketplace page, `packages/extension/images/editor.png` |
 
 `npm run verify` is the quick pre-commit check and does not need a VS Code download. The integration
 test downloads a stable VS Code build into `packages/extension/.vscode-test/` on first use (about

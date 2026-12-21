@@ -66,7 +66,9 @@ const FORBIDDEN = [
 /**
  * Checks the content of a VSIX: the bundles, the localized manifest
  * strings, the Apache-2.0 license, NOTICE, and the third-party notices are there; sources, tests,
- * source maps, and dependencies are not; the manifest declares the expected identity. Returns the
+ * source maps, and dependencies are not; the manifest declares the expected identity; the images
+ * of the README are absolute links into the release tag, since the Marketplace and Open VSX show
+ * the README outside of the repository. Returns the
  * content digest, a SHA-256 over every entry name and its bytes, which is equal for two builds of
  * the same commit even though ZIP timestamps differ.
  */
@@ -95,6 +97,14 @@ export async function verifyVsix(file, expected) {
   const license = entries.get("extension/LICENSE.txt")?.toString("utf8") ?? "";
   if (!license.includes("Apache License") || !license.includes("Version 2.0, January 2004")) {
     problems.push("LICENSE.txt is not the Apache License 2.0");
+  }
+  const readme = entries.get("extension/readme.md")?.toString("utf8") ?? "";
+  for (const [, link] of readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) {
+    if (!link.startsWith("https://") || !link.includes(`/raw/v${String(expected.version)}/`)) {
+      problems.push(
+        `readme.md image ${link} does not point into the tag v${String(expected.version)}`,
+      );
+    }
   }
   if (problems.length > 0) {
     throw new Error(`The VSIX ${file} is not valid:\n  ${problems.join("\n  ")}`);

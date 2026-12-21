@@ -18,6 +18,10 @@ const vsce = join(
   dirname(createRequire(import.meta.url).resolve("@vscode/vsce/package.json")),
   "vsce",
 );
+// vsce makes relative image links in README.md absolute for the Marketplace and Open VSX. Its
+// guess is the default branch of the repository root; the images of a release are in its tag.
+const repository = manifest.repository.url.replace(/^git\+/, "").replace(/\.git$/, "");
+const images = `${repository}/raw/v${manifest.version}/${manifest.repository.directory}`;
 const run = (args) => execFileSync(process.execPath, args, { cwd: extension, stdio: "inherit" });
 
 run(["esbuild.mjs"]);
@@ -27,7 +31,7 @@ try {
     copied.map((target) => copyFile(join(root, target.slice(extension.length + 1)), target)),
   );
   await mkdir(dirname(out), { recursive: true });
-  run([vsce, "package", "--no-dependencies", "--out", out]);
+  run([vsce, "package", "--no-dependencies", "--baseImagesUrl", images, "--out", out]);
 } finally {
   await Promise.all(copied.map((target) => rm(target, { force: true })));
 }
