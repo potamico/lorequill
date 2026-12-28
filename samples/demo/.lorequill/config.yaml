@@ -27,6 +27,7 @@ checks:
   rules:
     - { id: links, rule: relative-links, anchors: true, slugify: unicode }
     - { id: wikilinks, rule: forbidden-text, text: "[[" }
+    - { id: images, rule: image-alt-text }
     - { id: unique-ids, rule: unique-field, field: id }
     - id: relations
       rule: allow-values

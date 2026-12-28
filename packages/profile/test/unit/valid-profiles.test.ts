@@ -32,6 +32,7 @@ describe("valid profiles", () => {
       "allow-values",
       "relative-links",
       "field-format",
+      "image-alt-text",
       "reference-field",
     ]);
     expect(profile.collections?.[0]?.fields?.map((field) => field.widget)).toEqual([

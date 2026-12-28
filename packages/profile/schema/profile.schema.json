@@ -174,7 +174,8 @@
         { "$ref": "#/$defs/allowValuesRule" },
         { "$ref": "#/$defs/relativeLinksRule" },
         { "$ref": "#/$defs/fieldFormatRule" },
-        { "$ref": "#/$defs/referenceFieldRule" }
+        { "$ref": "#/$defs/referenceFieldRule" },
+        { "$ref": "#/$defs/imageAltTextRule" }
       ]
     },
     "forbiddenTextRule": {
@@ -230,6 +231,17 @@
         "rule": { "const": "relative-links" },
         "anchors": { "type": "boolean" },
         "slugify": { "enum": ["unicode", "ascii"] }
+      }
+    },
+    "imageAltTextRule": {
+      "title": "ImageAltTextRule",
+      "description": "Every image has an alternative text. A decorative image is marked with an attribute list right after it, such as { role=\"presentation\" }.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rule"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "rule": { "const": "image-alt-text" }
       }
     },
     "fieldFormatRule": {

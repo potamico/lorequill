@@ -26874,7 +26874,8 @@ var profile_schema_default = {
         { $ref: "#/$defs/allowValuesRule" },
         { $ref: "#/$defs/relativeLinksRule" },
         { $ref: "#/$defs/fieldFormatRule" },
-        { $ref: "#/$defs/referenceFieldRule" }
+        { $ref: "#/$defs/referenceFieldRule" },
+        { $ref: "#/$defs/imageAltTextRule" }
       ]
     },
     forbiddenTextRule: {
@@ -26930,6 +26931,17 @@ var profile_schema_default = {
         rule: { const: "relative-links" },
         anchors: { type: "boolean" },
         slugify: { enum: ["unicode", "ascii"] }
+      }
+    },
+    imageAltTextRule: {
+      title: "ImageAltTextRule",
+      description: 'Every image has an alternative text. A decorative image is marked with an attribute list right after it, such as { role="presentation" }.',
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "rule"],
+      properties: {
+        id: { $ref: "#/$defs/identifier" },
+        rule: { const: "image-alt-text" }
       }
     },
     fieldFormatRule: {
@@ -27438,6 +27450,7 @@ var MESSAGES = {
   "reference-field/unknown": 'Value "{value}" of "{field}" matches the "{target}" of no page.',
   "reference-field/self": 'Value "{value}" of "{field}" refers to this page itself.',
   "reference-field/not-scalar": 'Field "{field}" must be a single value or a list of values to refer to pages.',
+  "image-alt-text/missing": 'Image "{image}" has no alternative text; describe it, or mark it decorative with { role="presentation" }.',
   "front-matter/invalid": "The front matter cannot be read, so field checks cannot run."
 };
 function formatMessage(code2, params) {
@@ -27548,6 +27561,38 @@ async function checkFieldFormat(rule, context) {
         line: field.line
       });
     }
+  }
+}
+
+// src/rules/image-alt-text.ts
+var ATTRIBUTE_LIST2 = /^\{:?([^}\n]*)\}/;
+var DECORATIVE = /(?:^|\s)role=(["']?)(?:presentation|none)\1(?=\s|$)/;
+async function checkImageAltText(_rule, context) {
+  for (const page of context.pages) {
+    await context.checkpoint();
+    const document3 = page.document();
+    visit2(document3.root, (node2) => {
+      if (node2.type !== "image" && node2.type !== "imageReference" || !node2.position) {
+        return;
+      }
+      if ((node2.alt ?? "").trim() !== "") {
+        return;
+      }
+      const { start, end } = node2.position;
+      const after = ATTRIBUTE_LIST2.exec(document3.text.slice(end.offset ?? 0));
+      if (after?.[1] !== void 0 && DECORATIVE.test(after[1].trim())) {
+        return;
+      }
+      context.report({
+        code: "image-alt-text/missing",
+        params: { image: node2.type === "image" ? node2.url : `[${node2.label ?? node2.identifier}]` },
+        path: page.path,
+        line: start.line,
+        column: start.column,
+        endLine: end.line,
+        endColumn: end.column
+      });
+    });
   }
 }
 
@@ -27906,6 +27951,9 @@ async function runRule(rule, context) {
     case "reference-field":
       await checkReferenceField(rule, context);
       return;
+    case "image-alt-text":
+      await checkImageAltText(rule, context);
+      return;
   }
 }
 function result(status, findings, snapshotId, pagesChecked, error) {
@@ -27988,7 +28036,8 @@ var RULE_DESCRIPTIONS = {
   "allow-values": "The value after a marker must be one of the allowed values.",
   "relative-links": "Links must point to existing files inside the content root.",
   "field-format": "A front matter field must have the form PREFIX-digits.",
-  "reference-field": "A front matter field must refer to other pages by their identifying field."
+  "reference-field": "A front matter field must refer to other pages by their identifying field.",
+  "image-alt-text": "Images must have an alternative text or be marked decorative."
 };
 function formatSarif(result2, profile) {
   const checks = profile.checks?.rules ?? [];

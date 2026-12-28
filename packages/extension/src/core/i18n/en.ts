@@ -199,6 +199,8 @@ export const en = {
   "finding.reference-field.self": 'Value "{value}" of "{field}" refers to this page itself.',
   "finding.reference-field.not-scalar":
     'Field "{field}" must be a single value or a list of values to refer to pages.',
+  "finding.image-alt-text.missing":
+    'Image "{image}" has no alternative text; describe it, or mark it decorative with { role="presentation" }.',
   "finding.front-matter.invalid": "The front matter cannot be read, so field checks cannot run.",
 
   // Properties view

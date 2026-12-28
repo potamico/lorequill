@@ -18,6 +18,8 @@ the check engine, the CLI, and the GitHub Action. The format follows
   linked where they are (#68).
 - **Edit** shows local images below the line of their Markdown, loaded like those of the preview:
   only from the content root, never from the internet.
+- New check rule `image-alt-text` reports images without an alt text; a decorative image is
+  marked with `{ role="presentation" }` right after it. New profiles include it (#69).
 
 ### Fixed
 

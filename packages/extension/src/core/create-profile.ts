@@ -47,6 +47,7 @@ content:
 checks:
   rules:
     - { id: links, rule: relative-links }
+    - { id: images, rule: image-alt-text }
 `;
     const result = parseProfile(text);
     if (result.ok && result.profile.content.root === root) {

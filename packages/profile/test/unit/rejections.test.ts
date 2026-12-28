@@ -364,6 +364,11 @@ describe("check rules: parameters", () => {
       "invalid-value /checks/rules/0/slugify",
     ],
     [
+      "image-alt-text with an unknown option",
+      "- { id: a, rule: image-alt-text, decorative: true }",
+      "unknown-key /checks/rules/0/decorative",
+    ],
+    [
       "relative-links with string anchors",
       "- { id: a, rule: relative-links, anchors: 'yes' }",
       "invalid-type /checks/rules/0/anchors",

@@ -199,3 +199,71 @@ describe("reference-field", () => {
     expect(scoped.findings).toEqual([]);
   });
 });
+
+describe("image-alt-text", () => {
+  const rule: CheckRule = { id: "images", rule: "image-alt-text" };
+
+  it("reports images without an alternative text, also by reference and inside links", async () => {
+    const result = await check(rule, {
+      "a.md": [
+        "![](a.png) and ![ \t](b.png)",
+        "![Diagram of the flow](c.png)",
+        "![][logo] and [![](d.png)](index.md)",
+        "",
+        "[logo]: logo.png",
+        "",
+      ].join("\n"),
+    });
+    expect(summary(result)).toEqual([
+      "docs/a.md:1:1 image-alt-text/missing",
+      "docs/a.md:1:16 image-alt-text/missing",
+      "docs/a.md:3:1 image-alt-text/missing",
+      "docs/a.md:3:16 image-alt-text/missing",
+    ]);
+    expect(result.findings.map(({ params }) => params.image)).toEqual([
+      "a.png",
+      "b.png",
+      "[logo]",
+      "d.png",
+    ]);
+    expect(result.findings[0]).toMatchObject({ endLine: 1, endColumn: 11 });
+    expect(result.findings[0]?.message).toBe(
+      'Image "a.png" has no alternative text; describe it, or mark it decorative with { role="presentation" }.',
+    );
+  });
+
+  it("accepts images marked decorative with role presentation or none right after them", async () => {
+    const decorative = [
+      '![](a.png){ role="presentation" }',
+      "![](b.png){: .wide role=presentation }",
+      "![](c.png){role='none'}",
+      "",
+    ].join("\n");
+    expect((await check(rule, { "a.md": decorative })).status).toBe("passed");
+  });
+
+  it("does not take other attributes, a space before the brace, or a partial role as decorative", async () => {
+    const result = await check(rule, {
+      "a.md": [
+        "![](a.png){ .decorative }",
+        '![](b.png) { role="presentation" }',
+        "![](c.png){ role=presentational }",
+        "![](d.png){ data-role=none }",
+        "",
+      ].join("\n"),
+    });
+    expect(summary(result)).toEqual([
+      "docs/a.md:1:1 image-alt-text/missing",
+      "docs/a.md:2:1 image-alt-text/missing",
+      "docs/a.md:3:1 image-alt-text/missing",
+      "docs/a.md:4:1 image-alt-text/missing",
+    ]);
+  });
+
+  it("ignores images in code and raw HTML", async () => {
+    const result = await check(rule, {
+      "a.md": '`![](a.png)`\n\n```md\n![](b.png)\n```\n\n<img src="c.png">\n',
+    });
+    expect(result.status).toBe("passed");
+  });
+});

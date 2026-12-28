@@ -203,6 +203,8 @@ export const deCH: Catalog = {
     "Der Wert «{value}» von «{field}» verweist auf diese Seite selbst.",
   "finding.reference-field.not-scalar":
     "Das Feld «{field}» muss ein einzelner Wert oder eine Liste von Werten sein, um auf Seiten zu verweisen.",
+  "finding.image-alt-text.missing":
+    'Das Bild «{image}» hat keinen Alternativtext. Beschreibe es, oder markiere es mit { role="presentation" } als dekorativ.',
   "finding.front-matter.invalid":
     "Das Front Matter kann nicht gelesen werden, deshalb können die Feldprüfungen nicht laufen.",
 

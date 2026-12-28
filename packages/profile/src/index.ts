@@ -10,6 +10,7 @@ export type {
   ContentSettings,
   FieldFormatRule,
   ForbiddenTextRule,
+  ImageAltTextRule,
   ListField,
   Profile,
   ReferenceFieldRule,

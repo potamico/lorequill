@@ -35,6 +35,8 @@ checks:
       field: ticket
       prefixes: [BUG, FEAT]
       when: { field: kind, in: [bug, feature] }
+    - id: images
+      rule: image-alt-text
     - id: successors
       rule: reference-field
       field: replaced_by
