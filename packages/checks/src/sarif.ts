@@ -8,6 +8,7 @@ const RULE_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "relative-links": "Links must point to existing files inside the content root.",
   "field-format": "A front matter field must have the form PREFIX-digits.",
   "reference-field": "A front matter field must refer to other pages by their identifying field.",
+  "image-alt-text": "Images must have an alternative text or be marked decorative.",
 };
 
 /**

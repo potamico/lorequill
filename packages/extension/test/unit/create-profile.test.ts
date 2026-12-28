@@ -81,7 +81,12 @@ describe("a new profile", () => {
       profile: {
         version: 1,
         content: { root: "docs", include: ["**/*.md"] },
-        checks: { rules: [{ id: "links", rule: "relative-links" }] },
+        checks: {
+          rules: [
+            { id: "links", rule: "relative-links" },
+            { id: "images", rule: "image-alt-text" },
+          ],
+        },
       },
     });
   });

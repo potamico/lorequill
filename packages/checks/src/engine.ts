@@ -16,6 +16,7 @@ import {
 } from "./context";
 import { compareFindings, compareStrings, formatMessage, type Finding } from "./findings";
 import { checkFieldFormat, checkUniqueField } from "./rules/field-rules";
+import { checkImageAltText } from "./rules/image-alt-text";
 import { checkReferenceField } from "./rules/reference-field";
 import { checkRelativeLinks } from "./rules/relative-links";
 import { checkAllowValues, checkForbiddenText } from "./rules/text-rules";
@@ -219,6 +220,9 @@ async function runRule(rule: CheckRule, context: RuleContext): Promise<void> {
       return;
     case "reference-field":
       await checkReferenceField(rule, context);
+      return;
+    case "image-alt-text":
+      await checkImageAltText(rule, context);
       return;
   }
 }

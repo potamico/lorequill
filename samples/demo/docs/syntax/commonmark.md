@@ -186,6 +186,10 @@ A [relative link](../links/link-types.md), a link with a
 An image outside the content folder is not loaded and is replaced by its alternative text:
 ![External logo](https://example.com/logo.png).
 
+A decorative image has no alternative text and is marked with an attribute list, so the
+`image-alt-text` check accepts it:
+![](../assets/diagram.svg){ role="presentation" }
+
 [gfm]: gfm.md "GitHub Flavored Markdown"
 
 ## Raw HTML

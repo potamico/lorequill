@@ -33,6 +33,7 @@ review:
 checks:
   rules:
     - { id: links, rule: relative-links }
+    - { id: images, rule: image-alt-text }
     - { id: no-wikilinks, rule: forbidden-text, text: "[[" }
 ```
 

@@ -65,8 +65,8 @@ checks:
     - { id: no-wikilinks, rule: forbidden-text, text: "[[" }
 ```
 
-The built-in rules are `relative-links`, `forbidden-text`, `unique-field`, `allow-values`,
-`field-format`, and `reference-field`. Profiles are data only. They cannot contain commands, scripts, or regular
+The built-in rules are `relative-links`, `image-alt-text`, `forbidden-text`, `unique-field`,
+`allow-values`, `field-format`, and `reference-field`. Profiles are data only. They cannot contain commands, scripts, or regular
 expressions. The schema and every option are described in the
 [profile reference](reference/profile.md). With the
 [YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml) installed,
@@ -242,7 +242,10 @@ editors (**Open in Lorequill Editor** / **Open as Text**).
   need it. In **Edit**, an image is shown below the line of its Markdown, which is set smaller
   until you click it or the image. Like the preview, the editor shows only images from the
   content root and never loads images from the internet; an image that cannot be loaded shows
-  its alt text.
+  its alt text. The `image-alt-text` check reports images without an alt text, such as a pasted
+  screenshot that you did not describe yet. A purely decorative image is marked with an attribute
+  list right after it, `![](divider.png){ role="presentation" }`; MkDocs needs the `attr_list`
+  extension for it.
 
 Material for MkDocs syntax (admonitions, collapsible blocks, content tabs, attribute lists,
 snippets) is kept exactly as written. The preview approximates it and never runs scripts, shows

@@ -26,6 +26,7 @@ export type FindingCode =
   | "reference-field/unknown"
   | "reference-field/self"
   | "reference-field/not-scalar"
+  | "image-alt-text/missing"
   | "front-matter/invalid";
 
 export type FindingParams = Readonly<Record<string, string | number>>;
@@ -83,6 +84,8 @@ export const MESSAGES: Readonly<Record<FindingCode, string>> = {
   "reference-field/self": 'Value "{value}" of "{field}" refers to this page itself.',
   "reference-field/not-scalar":
     'Field "{field}" must be a single value or a list of values to refer to pages.',
+  "image-alt-text/missing":
+    'Image "{image}" has no alternative text; describe it, or mark it decorative with { role="presentation" }.',
   "front-matter/invalid": "The front matter cannot be read, so field checks cannot run.",
 };
 

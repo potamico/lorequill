@@ -69,6 +69,8 @@ describe("samples/findings, the deliberate errors", () => {
       "docs/front-matter.md:3 unique-ids front-matter/invalid",
       "docs/id-b.md:3 unique-ids unique-field/duplicate",
       "docs/id-list.md:3 unique-ids unique-field/not-scalar",
+      "docs/images.md:3 images image-alt-text/missing",
+      "docs/images.md:5 images image-alt-text/missing",
       "docs/links.md:3 links relative-links/missing-target",
       "docs/links.md:4 links relative-links/missing-anchor",
       "docs/links.md:5 links relative-links/outside-content-root",

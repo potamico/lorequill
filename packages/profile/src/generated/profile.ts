@@ -15,7 +15,13 @@ export type GlobPattern = string;
  */
 export type BranchName = string;
 export type CheckRule =
-  ForbiddenTextRule | UniqueFieldRule | AllowValuesRule | RelativeLinksRule | FieldFormatRule | ReferenceFieldRule;
+  | ForbiddenTextRule
+  | UniqueFieldRule
+  | AllowValuesRule
+  | RelativeLinksRule
+  | FieldFormatRule
+  | ReferenceFieldRule
+  | ImageAltTextRule;
 /**
  * Stable identifier for check rules and collections.
  */
@@ -149,6 +155,13 @@ export interface ReferenceFieldRule {
   target: FieldKey;
   required?: boolean;
   when?: WhenFilter;
+}
+/**
+ * Every image has an alternative text. A decorative image is marked with an attribute list right after it, such as { role="presentation" }.
+ */
+export interface ImageAltTextRule {
+  id: Identifier;
+  rule: "image-alt-text";
 }
 /**
  * The published site built from the content, for stable links to pages.
