@@ -115,6 +115,13 @@ suite("Get latest changes and clean up after merge", () => {
     assert.equal(latest?.kind, "done");
     assert.equal(latest.merged, true);
     assert.equal(git(site, "branch", "--show-current"), "sync/page");
+    // The status bar keeps offering the clean-up.
+    const merged = await waitForAsync(
+      "the status bar to show the merged branch",
+      async () => (await api.review("site")).status,
+      (status) => status.text.includes("Merged"),
+    );
+    assert.equal(merged.command, "lorequill.cleanUp");
 
     assert.deepEqual(await api.cleanUp({ folder: "site" }), { kind: "cancelled" });
     assert.equal(git(site, "branch", "--show-current"), "sync/page");
@@ -126,11 +133,12 @@ suite("Get latest changes and clean up after merge", () => {
     assert.equal(git(site, "rev-parse", "main"), git(remote, "rev-parse", "refs/heads/main"));
     assert.equal(git(site, "branch", "--list", "sync/page"), "");
     assert.ok(git(remote, "rev-parse", "refs/heads/sync/page"), "the remote branch stays");
-    // The review link of the deleted branch is gone once VS Code reports the switch to main.
+    // The review link and merged state of the deleted branch are gone once VS Code reports the
+    // switch to main.
     await waitForAsync(
       "the status bar to leave the review link",
       async () => (await api.review("site")).status.text,
-      (text) => !text.includes("PR #"),
+      (text) => !text.includes("PR #") && !text.includes("Merged"),
     );
   });
 
@@ -140,6 +148,10 @@ suite("Get latest changes and clean up after merge", () => {
     git(site, "add", "docs");
     git(site, "commit", "-q", "-m", "docs: open page");
     const tip = git(site, "rev-parse", "HEAD");
+
+    const latest = await api.getLatest({ folder: "site" });
+    assert.equal(latest?.merged, false);
+    assert.doesNotMatch((await api.review("site")).status.text, /Merged/);
 
     const outcome = await api.cleanUp({ folder: "site", confirm: true });
     assert.equal(outcome?.kind, "not-merged");

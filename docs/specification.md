@@ -314,7 +314,7 @@ A remote update or divergence is handled through standard Git conflict reporting
 
 `Clean Up After Merge` switches to the base branch, fast-forwards it, and deletes the current local branch, only with the author's consent and only when Git proves that every change of the branch is on the remote base branch: the branch is an ancestor of it, or merging it would leave the base tree unchanged (covering squash and rebase merges). The deletion is atomic against the checked commit. The remote branch is never deleted. Without proof, nothing changes.
 
-Both actions work with any Git remote and do not contact a review host. The base branch is `review.base_branch`, else the remote's default branch recorded in `refs/remotes/<remote>/HEAD`; without either, the author is asked to configure it.
+When `Get Latest Changes` finds the current branch merged in this way, the status bar shows it as merged, with `Clean Up After Merge` as its action, until the branch is cleaned up or moves. Both actions work with any Git remote and do not contact a review host. The base branch is `review.base_branch`, else the remote's default branch recorded in `refs/remotes/<remote>/HEAD`; without either, the author is asked to configure it.
 
 ### Git status and error handling
 

@@ -307,7 +307,8 @@ others pushed to it, for example suggestions accepted on the host.
 Nothing is merged, rebased, or reset: a branch is only moved forward, and a branch with commits
 that are not on the remote stays as it is, with an explanation. Uncommitted changes stay; if Git
 would have to overwrite them, nothing changes and Lorequill asks you to commit them first. If the
-changes of your branch are already on the base branch, Lorequill offers **Clean Up**.
+changes of your branch are already on the base branch, Lorequill offers **Clean Up**, and the
+status bar shows **Merged: clean up** until you do, or until the branch gets new commits.
 
 ## Clean up after the merge
 

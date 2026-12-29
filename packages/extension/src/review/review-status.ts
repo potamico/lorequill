@@ -5,6 +5,7 @@ import { blocksSubmit, parseReviewState, type ReviewState } from "../core/git/re
 
 const STATE_KEY = "lorequill.reviewStates";
 const REVIEWS_KEY = "lorequill.reviews";
+const MERGED_KEY = "lorequill.mergedBranches";
 
 /** The submitted review of a branch, for the status bar link. */
 export interface ReviewLink {
@@ -16,6 +17,8 @@ export interface ReviewLink {
 export interface ReviewContext {
   readonly root: vscode.Uri;
   readonly branch?: string | undefined;
+  /** The commit `HEAD` points to. */
+  readonly commit?: string | undefined;
 }
 
 /** The last commit check that blocked a commit, kept in memory only. */
@@ -66,8 +69,34 @@ export class ReviewStore implements vscode.Disposable {
     this.emitter.fire();
   }
 
-  /** Forgets the review of a deleted branch. */
+  /**
+   * The commit at which Git proved that every change of `branch` is on the base branch (Get
+   * Latest Changes), or `undefined`. It applies only while the branch still points there.
+   */
+  mergedAt(root: vscode.Uri, branch: string): string | undefined {
+    const value = this.record(MERGED_KEY)[`${root.toString()}#${branch}`];
+    return typeof value === "string" && /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(value)
+      ? value
+      : undefined;
+  }
+
+  /** Records, or with `undefined` forgets, that `branch` is merged at `commit`. */
+  async setMerged(root: vscode.Uri, branch: string, commit: string | undefined): Promise<void> {
+    const key = `${root.toString()}#${branch}`;
+    if (this.mergedAt(root, branch) === commit) {
+      return;
+    }
+    const rest = Object.entries(this.record(MERGED_KEY)).filter(([name]) => name !== key);
+    await this.memento.update(
+      MERGED_KEY,
+      Object.fromEntries(commit === undefined ? rest : [...rest, [key, commit]]),
+    );
+    this.emitter.fire();
+  }
+
+  /** Forgets the review and the merged state of a deleted branch. */
   async clearReview(root: vscode.Uri, branch: string): Promise<void> {
+    await this.setMerged(root, branch, undefined);
     const key = `${root.toString()}#${branch}`;
     const reviews = this.reviews();
     if (Object.hasOwn(reviews, key)) {
@@ -102,7 +131,11 @@ export class ReviewStore implements vscode.Disposable {
   }
 
   private reviews(): Record<string, unknown> {
-    const value = this.memento.get<unknown>(REVIEWS_KEY);
+    return this.record(REVIEWS_KEY);
+  }
+
+  private record(key: string): Record<string, unknown> {
+    const value = this.memento.get<unknown>(key);
     return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
   }
 
@@ -115,6 +148,7 @@ export class ReviewStore implements vscode.Disposable {
 export const VERIFY_COMMIT_COMMAND = "lorequill.verifyCommit";
 export const SHOW_COMMIT_FINDINGS_COMMAND = "lorequill.showCommitFindings";
 export const OPEN_REVIEW_COMMAND = "lorequill.openReview";
+const CLEAN_UP_COMMAND = "lorequill.cleanUp";
 
 /**
  * The Lorequill status bar item (specification §12): the review state of the repository the
@@ -145,6 +179,12 @@ export class ReviewStatusBar implements vscode.Disposable {
     const state = root && this.store.state(root);
     const blocked = root && this.store.blockedCheck(root);
     const review = root && context.branch ? this.store.review(root, context.branch) : undefined;
+    const branch = context?.branch;
+    const merged =
+      root !== undefined &&
+      branch !== undefined &&
+      context?.commit !== undefined &&
+      this.store.mergedAt(root, branch) === context.commit;
     const item = this.item;
     item.backgroundColor = undefined;
     item.command = undefined;
@@ -170,6 +210,10 @@ export class ReviewStatusBar implements vscode.Disposable {
       });
       item.backgroundColor = new vscode.ThemeColor("statusBarItem.errorBackground");
       item.command = VERIFY_COMMIT_COMMAND;
+    } else if (merged) {
+      item.text = `$(git-merge) ${this.translate("review.merged")}`;
+      item.tooltip = this.translate("review.mergedTooltip", { branch });
+      item.command = CLEAN_UP_COMMAND;
     } else if (review) {
       item.text = `$(git-pull-request) ${this.translate("review.link", { number: review.number })}`;
       item.tooltip = this.translate("review.linkTooltip", { url: review.url });

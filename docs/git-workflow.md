@@ -116,6 +116,8 @@ resets, or discards anything.
 
 The Lorequill status bar item shows the review state of the repository you work in: _Commit
 checked_, _Commit check: n findings_ (after a blocked commit), **Commit not verified**, or the
-pull request of the current branch (_PR #n_, which opens it). The
+pull request of the current branch (_PR #n_, which opens it). After **Get Latest Changes**
+found that every change of the current branch is on the base branch, it shows **Merged: clean
+up**, which runs **Clean Up After Merge**; this state needs no host either. The
 current branch and pending changes stay in VS Code's own Git status bar item and Source Control
 view. The unverified state is kept across restarts until the committed tree is checked.

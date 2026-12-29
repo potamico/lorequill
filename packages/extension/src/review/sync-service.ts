@@ -56,7 +56,19 @@ export class SyncService {
     const outcome = await this.withProgress("sync.progress.getLatest", async () =>
       getLatest(await this.facts(bound), this.ports(bound.binding, prompts)),
     );
-    await bound.binding.repository.status();
+    const repository = bound.binding.repository;
+    await repository.status();
+    if (outcome.kind === "done") {
+      // Shown in the status bar until the branch is cleaned up or gets new commits.
+      const head = await readHead(bound.binding.git);
+      if (head.kind === "branch" && head.branch !== outcome.base) {
+        await this.store.setMerged(
+          repository.rootUri,
+          head.branch,
+          outcome.merged ? head.commit : undefined,
+        );
+      }
+    }
     this.logger.info("get-latest", { result: syncLogCode(outcome) });
     this.reportGetLatest(outcome);
     return outcome;

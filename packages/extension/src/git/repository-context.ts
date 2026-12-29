@@ -36,7 +36,8 @@ export class RepositoryContext {
     const binding = model && (await this.git.bind(model));
     const repository =
       binding && "repository" in binding ? binding.repository : this.lastRepository;
-    return repository && { root: repository.rootUri, branch: repository.state.HEAD?.name };
+    const head = repository?.state.HEAD;
+    return repository && { root: repository.rootUri, branch: head?.name, commit: head?.commit };
   }
 
   /**

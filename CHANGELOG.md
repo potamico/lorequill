@@ -12,8 +12,8 @@ the check engine, the CLI, and the GitHub Action. The format follows
 - **Get Latest Changes** brings the base branch, and the current branch, up to date with the
   remote by fast-forward only, and never discards local changes. **Clean Up After Merge** switches
   to the updated base branch and deletes the local branch, once Git proves that all its changes
-  are on the base branch, also after a squash merge. Both work with any Git remote, such as GitHub,
-  GitLab, Gitea, or SSH (#70).
+  are on the base branch, also after a squash merge; until then, the status bar shows the branch
+  as merged. Both work with any Git remote, such as GitHub, GitLab, Gitea, or SSH (#70).
 
 ### Fixed
 

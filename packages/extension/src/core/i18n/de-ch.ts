@@ -340,6 +340,9 @@ export const deCH: Catalog = {
   "git.unavailable.repository-not-open":
     "Die Git-Erweiterung von VS Code konnte das Repository des Inhaltsordners nicht öffnen.",
   "editor.label.submit": "Zur Prüfung einreichen",
+  "review.merged": "Gemergt: aufräumen",
+  "review.mergedTooltip":
+    "Alle Änderungen von {branch} sind im Basis-Branch. Klicke, um dorthin zu wechseln und den lokalen Branch zu löschen.",
   "review.link": "PR #{number}",
   "review.linkTooltip": "Pull Request dieses Branches öffnen: {url}",
   "links.updatedOnMove": "Links in {count} Seiten nach dem Verschieben angepasst.",

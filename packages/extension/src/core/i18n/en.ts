@@ -330,6 +330,9 @@ export const en = {
   "git.unavailable.repository-not-open":
     "VS Code's Git extension could not open the repository of the content root.",
   "editor.label.submit": "Submit for review",
+  "review.merged": "Merged: clean up",
+  "review.mergedTooltip":
+    "Every change of {branch} is on the base branch. Click to switch to it and delete the local branch.",
   "review.link": "PR #{number}",
   "review.linkTooltip": "Open the pull request of this branch: {url}",
   "links.updatedOnMove": "Links updated in {count} pages after the move.",
