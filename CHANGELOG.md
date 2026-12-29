@@ -7,6 +7,12 @@ the check engine, the CLI, and the GitHub Action. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The walkthrough **Get Started with Lorequill** on VS Code's Welcome page leads through opening
+  the repository, creating a profile, editing and checking a page, committing, and submitting for
+  review, in English and German (#72).
+
 ## [0.7.0] - 2026-12-29
 
 ### Added

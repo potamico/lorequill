@@ -363,6 +363,88 @@
         "when": "isWorkspaceTrusted && lorequill.outlineState == 'empty'"
       }
     ],
+    "walkthroughs": [
+      {
+        "id": "gettingStarted",
+        "title": "%lorequill.walkthrough.title%",
+        "description": "%lorequill.walkthrough.description%",
+        "steps": [
+          {
+            "id": "openFolder",
+            "title": "%lorequill.walkthrough.openFolder.title%",
+            "description": "%lorequill.walkthrough.openFolder.description%",
+            "media": {
+              "svg": "resources/walkthrough/step-1.svg",
+              "altText": "%lorequill.walkthrough.openFolder.altText%"
+            },
+            "completionEvents": [
+              "onCommand:vscode.openFolder",
+              "onContext:isWorkspaceTrusted && lorequill.enabled"
+            ]
+          },
+          {
+            "id": "createProfile",
+            "title": "%lorequill.walkthrough.createProfile.title%",
+            "description": "%lorequill.walkthrough.createProfile.description%",
+            "media": {
+              "svg": "resources/walkthrough/step-2.svg",
+              "altText": "%lorequill.walkthrough.createProfile.altText%"
+            },
+            "completionEvents": [
+              "onContext:isWorkspaceTrusted && lorequill.enabled"
+            ]
+          },
+          {
+            "id": "editPage",
+            "title": "%lorequill.walkthrough.editPage.title%",
+            "description": "%lorequill.walkthrough.editPage.description%",
+            "media": {
+              "svg": "resources/walkthrough/step-3.svg",
+              "altText": "%lorequill.walkthrough.editPage.altText%"
+            },
+            "completionEvents": [
+              "onContext:activeCustomEditorId == 'lorequill.pageEditor'"
+            ]
+          },
+          {
+            "id": "checkPages",
+            "title": "%lorequill.walkthrough.checkPages.title%",
+            "description": "%lorequill.walkthrough.checkPages.description%",
+            "media": {
+              "svg": "resources/walkthrough/step-4.svg",
+              "altText": "%lorequill.walkthrough.checkPages.altText%"
+            },
+            "completionEvents": [
+              "onCommand:lorequill.checkPages"
+            ]
+          },
+          {
+            "id": "commit",
+            "title": "%lorequill.walkthrough.commit.title%",
+            "description": "%lorequill.walkthrough.commit.description%",
+            "media": {
+              "svg": "resources/walkthrough/step-5.svg",
+              "altText": "%lorequill.walkthrough.commit.altText%"
+            },
+            "completionEvents": [
+              "onCommand:lorequill.commit"
+            ]
+          },
+          {
+            "id": "submit",
+            "title": "%lorequill.walkthrough.submit.title%",
+            "description": "%lorequill.walkthrough.submit.description%",
+            "media": {
+              "svg": "resources/walkthrough/step-6.svg",
+              "altText": "%lorequill.walkthrough.submit.altText%"
+            },
+            "completionEvents": [
+              "onCommand:lorequill.submit"
+            ]
+          }
+        ]
+      }
+    ],
     "menus": {
       "view/title": [
         {

@@ -18,6 +18,10 @@ guide uses the English names.
    , and **Outline**. You can move these views, for example into
    the secondary side bar.
 
+The walkthrough **Get Started with Lorequill** on VS Code's Welcome page (**Help > Welcome**) leads
+through the first steps: open the repository, create a profile, edit and check a page, commit, and
+submit for review. Each step has a button for its command and a link to this guide.
+
 Lorequill becomes active in folders that contain `.lorequill/config.yaml`, the repository profile.
 If the profile is invalid, the Pages view says why, and selecting the message opens the profile at
 the problem.
