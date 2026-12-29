@@ -2,7 +2,7 @@
   "name": "vscode-lorequill",
   "displayName": "Lorequill – Structured Knowledge Documentation",
   "description": "Structured Knowledge Documentation for Visual Studio Code",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "publisher": "potamico",
   "icon": "resources/icon.png",
   "private": true,
@@ -713,11 +713,11 @@
     "ovsx": "1.5.0"
   },
   "dependencies": {
-    "@lorequill/checks": "0.5.1",
-    "@lorequill/editor": "0.5.1",
-    "@lorequill/markdown": "0.5.1",
-    "@lorequill/profile": "0.5.1",
-    "@lorequill/server": "0.5.1",
+    "@lorequill/checks": "0.6.0",
+    "@lorequill/editor": "0.6.0",
+    "@lorequill/markdown": "0.6.0",
+    "@lorequill/profile": "0.6.0",
+    "@lorequill/server": "0.6.0",
     "vscode-languageclient": "12.0.0"
   }
 }
