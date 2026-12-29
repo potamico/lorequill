@@ -16,9 +16,11 @@ check engine runs in the editor and in CI.
 - **Page editor** with live preview, formatting commands, and native save, undo, and Auto Save.
 - **Properties** view for safe front matter edits that keep comments and formatting.
 - **Insert Link** and link completion with relative paths and heading anchors.
-- **Check pages** with five declarative built-in rules; findings appear in the Problems view.
+- **Check pages** with seven declarative built-in rules; findings appear in the Problems view.
 - **Commit** with an automatic check of the staged files, and **Submit for review** as a GitHub
   pull request from the current branch.
+- **Get Latest Changes** before you start, and **Clean Up After Merge** afterwards, with any Git
+  remote: GitHub, GitLab, Gitea, or a plain SSH server.
 
 Lorequill runs no repository scripts. Profiles cannot contain commands, and checks only read files.
 In an untrusted workspace, Lorequill only explains what it would do.

@@ -340,6 +340,9 @@ export const deCH: Catalog = {
   "git.unavailable.repository-not-open":
     "Die Git-Erweiterung von VS Code konnte das Repository des Inhaltsordners nicht öffnen.",
   "editor.label.submit": "Zur Prüfung einreichen",
+  "review.merged": "Gemergt: aufräumen",
+  "review.mergedTooltip":
+    "Alle Änderungen von {branch} sind im Basis-Branch. Klicke, um dorthin zu wechseln und den lokalen Branch zu löschen.",
   "review.link": "PR #{number}",
   "review.linkTooltip": "Pull Request dieses Branches öffnen: {url}",
   "links.updatedOnMove": "Links in {count} Seiten nach dem Verschieben angepasst.",
@@ -410,6 +413,52 @@ export const deCH: Catalog = {
   "submit.push.failed":
     "Der Push ist fehlgeschlagen. Deine Commits bleiben erhalten; du kannst es erneut versuchen.",
   "submit.pushedRetry": "Der Branch ist gepusht; erneutes Einreichen erzeugt kein Duplikat.",
+  "sync.progress.getLatest": "Neueste Änderungen werden geholt …",
+  "sync.fetched": "Die neuesten Änderungen wurden vom Remote geholt.",
+  "sync.update.up-to-date": "{name} ist auf dem neuesten Stand.",
+  "sync.update.updated": "{name} hat jetzt die neuesten Änderungen (neue Commits: {commits}).",
+  "sync.update.ahead":
+    "{name} hat Commits, die noch nicht auf dem Remote sind, und bleibt unverändert.",
+  "sync.update.diverged":
+    "{name} und das Remote haben beide Commits, die der andere nicht hat, deshalb bleibt {name} unverändert. Löse das in der Quellcodeverwaltung.",
+  "sync.update.refused":
+    "{name} wurde nicht aktualisiert, weil Git nicht committete Änderungen überschrieben hätte. Committe sie und hole die neuesten Änderungen dann erneut.",
+  "sync.update.changed":
+    "{name} hat sich inzwischen geändert und bleibt unverändert. Versuche es erneut.",
+  "sync.baseAheadHint":
+    "«Zur Prüfung einreichen» verschiebt diese Commits auf einen eigenen Branch.",
+  "sync.mergedHint":
+    "Die Änderungen von {branch} sind in {base}, du kannst den Branch also aufräumen.",
+  "sync.cleanUp": "Aufräumen",
+  "sync.cleanUp.title": "Zu {base} wechseln und den lokalen Branch {branch} löschen?",
+  "sync.cleanUp.contained": "Alle Änderungen von {branch} sind in {base}.",
+  "sync.cleanUp.detail":
+    "Lorequill wechselt zu {base}, holt dessen neueste Änderungen von {remote} und löscht den lokalen Branch {branch}. Nicht committete Änderungen werden mitgenommen. Der Branch auf dem Remote bleibt unverändert.",
+  "sync.cleanUp.confirm": "Aufräumen",
+  "sync.cleanUp.onBase": "Du bist auf {base}; es gibt keinen Branch zum Aufräumen.",
+  "sync.cleanUp.notMerged":
+    "Noch nicht alle Änderungen von {branch} sind in {base}, deshalb wurde nichts geändert. Räume auf, nachdem die Prüfung gemergt ist. Wurden dieselben Zeilen in {base} seither nochmals geändert, lösche den Branch selbst in der Quellcodeverwaltung.",
+  "sync.cleanUp.checkoutFailed":
+    "Der Wechsel zu {base} ist fehlgeschlagen, deshalb wurde nichts gelöscht.",
+  "sync.cleanUp.done": "Zu {base} gewechselt und den lokalen Branch {branch} gelöscht.",
+  "sync.cleanUp.kept":
+    "Zu {base} gewechselt. Der Branch {branch} hat sich inzwischen geändert und bleibt erhalten.",
+  "sync.blocked.detached-head": "HEAD ist losgelöst. Checke zuerst einen Branch aus.",
+  "sync.blocked.unborn-branch": "Der Branch hat noch keine Commits. Committe zuerst.",
+  "sync.blocked.conflicts":
+    "Das Repository hat Merge-Konflikte. Löse sie zuerst in der Quellcodeverwaltung.",
+  "sync.blocked.no-remote":
+    "Das Repository hat kein Remote. Füge zuerst in der Quellcodeverwaltung eines hinzu.",
+  "sync.blocked.unsafe-name":
+    "Lorequill kann den Namen dieses Branches oder Remotes nicht sicher verwenden.",
+  "sync.blocked.unknown-base":
+    "Lorequill kann den Basis-Branch dieses Repositorys nicht bestimmen. Setze review.base_branch im Profil, zum Beispiel main.",
+  "sync.blocked.no-base": "Den Basis-Branch {base} gibt es auf dem Remote nicht.",
+  "sync.fetch.auth":
+    "Das Holen der neuesten Änderungen ist fehlgeschlagen: Git konnte sich beim Remote nicht anmelden.",
+  "sync.fetch.network":
+    "Das Holen der neuesten Änderungen ist fehlgeschlagen: Das Remote war nicht erreichbar.",
+  "sync.fetch.failed": "Das Holen der neuesten Änderungen ist fehlgeschlagen.",
   "submit.signInAgain": "Erneut anmelden",
   "submit.host.auth": "GitHub hat die Anmeldung nicht akzeptiert.",
   "submit.host.forbidden": "GitHub hat die Anfrage für dieses Konto abgelehnt.",

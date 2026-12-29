@@ -80,6 +80,20 @@ export interface MockHost {
 }
 
 /** Mirrors `LorequillInternalApi` of src/extension.ts. */
+/** What Get Latest Changes and Clean Up After Merge report, as far as the tests look. */
+export type SyncResult =
+  | {
+      readonly kind: string;
+      readonly reason?: string;
+      readonly base?: string;
+      readonly branch?:
+        string | { readonly name: string; readonly update: { readonly kind: string } };
+      readonly baseUpdate?: { readonly kind: string; readonly commits?: number };
+      readonly merged?: boolean;
+      readonly deleted?: boolean;
+    }
+  | undefined;
+
 export interface InternalApi {
   readonly pagesTree: () => readonly TreeSnapshot[];
   readonly setPageFilter: (text: string) => void;
@@ -112,6 +126,12 @@ export interface InternalApi {
       }
     | undefined
   >;
+  readonly getLatest: (answers: { folder?: string; remote?: string }) => Promise<SyncResult>;
+  readonly cleanUp: (answers: {
+    folder?: string;
+    remote?: string;
+    confirm?: boolean;
+  }) => Promise<SyncResult>;
   readonly useMockHost: () => MockHost;
   readonly review: (folder: string) => Promise<{
     readonly state: string | undefined;

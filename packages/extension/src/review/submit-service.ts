@@ -109,8 +109,10 @@ export class SubmitService {
     );
     await repository.status();
     this.logger.info("submit", { result: submitLogCode(outcome) });
-    if (outcome.kind === "submitted" && head.kind === "branch") {
-      await this.store.setReview(repository.rootUri, head.branch, outcome.review);
+    // After branching off the base branch, the review belongs to the new branch, not to `head`.
+    const submitted = outcome.kind === "submitted" ? await readHead(binding.git) : undefined;
+    if (outcome.kind === "submitted" && submitted?.kind === "branch") {
+      await this.store.setReview(repository.rootUri, submitted.branch, outcome.review);
     }
     this.report(outcome);
     return outcome;
@@ -264,18 +266,26 @@ export class SubmitService {
           }),
         );
         return;
-      case "closed-review":
-        offerOpen(
-          vscode.window.showWarningMessage(
-            this.translate(
-              outcome.review.state === "merged" ? "submit.reviewMerged" : "submit.reviewClosed",
-              { number: outcome.review.number },
-            ),
+      case "closed-review": {
+        const cleanUp = this.translate("sync.cleanUp");
+        const merged = outcome.review.state === "merged";
+        void vscode.window
+          .showWarningMessage(
+            this.translate(merged ? "submit.reviewMerged" : "submit.reviewClosed", {
+              number: outcome.review.number,
+            }),
+            ...(merged ? [cleanUp] : []),
             open,
-          ),
-          outcome.review.url,
-        );
+          )
+          .then((choice) => {
+            if (choice === open) {
+              void vscode.env.openExternal(vscode.Uri.parse(outcome.review.url));
+            } else if (choice === cleanUp) {
+              void vscode.commands.executeCommand("lorequill.cleanUp");
+            }
+          });
         return;
+      }
       case "fetch-failed":
       case "push-failed":
         this.reportGitFailure(outcome.kind, outcome.failure, outcome.detail);
@@ -337,7 +347,7 @@ async function branchExists(git: GitBinary, name: string): Promise<boolean> {
 }
 
 /** Maps a Git extension error to a push failure, by its documented `gitErrorCode`. */
-function pushErrorOf(error: unknown): PushError {
+export function pushErrorOf(error: unknown): PushError {
   const record =
     typeof error === "object" && error !== null ? (error as Record<string, unknown>) : {};
   const code = typeof record.gitErrorCode === "string" ? record.gitErrorCode : "";

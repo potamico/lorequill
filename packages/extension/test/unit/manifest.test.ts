@@ -198,8 +198,11 @@ describe("Pages view", () => {
   it("offers Commit and Submit in the Source Control title bar of Git repositories", () => {
     const when = "scmProvider == git && lorequill.enabled && isWorkspaceTrusted";
     expect(manifest.contributes.menus["scm/title"]).toEqual([
-      expect.objectContaining({ command: "lorequill.commit", when }),
-      expect.objectContaining({ command: "lorequill.submit", when }),
+      expect.objectContaining({ command: "lorequill.commit", when, group: "navigation@-10" }),
+      expect.objectContaining({ command: "lorequill.submit", when, group: "navigation@-9" }),
+      // In the title bar's "..." menu, so the bar keeps its two buttons.
+      expect.objectContaining({ command: "lorequill.getLatest", when, group: "lorequill@1" }),
+      expect.objectContaining({ command: "lorequill.cleanUp", when, group: "lorequill@2" }),
     ]);
   });
 

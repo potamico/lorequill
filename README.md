@@ -22,9 +22,11 @@ runs locally and in CI.
   Source mode. It opens any Markdown file, also in a folder without a profile.
 - Properties view for front matter edits that keep comments, unknown keys, and the body.
 - Page creation, link insertion and completion, links that follow moved pages, and stable links.
-- A shared check engine with six declarative rules, a language server, a CLI, and a GitHub Action.
+- A shared check engine with seven declarative rules, a language server, a CLI, and a GitHub
+  Action.
 - **Commit** with a check of the staged tree and **Submit for Review** as a GitHub pull request,
-  on the current Git branch.
+  on the current Git branch; **Get Latest Changes** and **Clean Up After Merge** around it, with
+  any Git remote.
 
 Lorequill is a VS Code extension, language server, and reusable check engine. It is not a web
 application, wiki, graph database, or site generator. Principles such as native save semantics, no

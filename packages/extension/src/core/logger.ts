@@ -1,6 +1,7 @@
 import type { ProfileIssueCode } from "@lorequill/profile";
 import type { FolderStatus } from "./folder-status";
 import type { CommitFlowResult, VerifyResult } from "./git/commit-plan";
+import type { SyncLogCode } from "./git/sync-flow";
 import type { SubmitLogCode } from "./host/submit";
 
 /**
@@ -22,6 +23,8 @@ export type LogEvent =
   | "commit"
   | "verify-commit"
   | "submit"
+  | "get-latest"
+  | "clean-up"
   | "link-update";
 
 /** Closed vocabulary for string field values. */
@@ -30,6 +33,7 @@ export type LogCode =
   | ProfileIssueCode
   | CommitFlowResult
   | SubmitLogCode
+  | SyncLogCode
   | VerifyResult
   | "trusted"
   | "untrusted"

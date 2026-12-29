@@ -51,5 +51,7 @@
   "lorequill.command.verifyCommit": "Check Commit",
   "lorequill.command.showCommitFindings": "Show Commit Check Findings",
   "lorequill.command.submit": "Submit for Review",
+  "lorequill.command.getLatest": "Get Latest Changes",
+  "lorequill.command.cleanUp": "Clean Up After Merge",
   "lorequill.command.openReview": "Open Pull Request"
 }

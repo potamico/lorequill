@@ -117,6 +117,7 @@ suite("Submit for review", () => {
     const outcome = await api.submit({ folder: "site", confirm: true, branch: "page-on-main" });
     assert.equal(outcome?.kind, "submitted");
     assert.equal(git(site, "branch", "--show-current"), "page-on-main");
+    assert.match((await api.review("site")).status.text, /PR #1/, "the link is on the new branch");
     assert.equal(remoteHas("page-on-main"), head);
     assert.equal(remoteHas("main"), before, "the base branch on the remote is unchanged");
     assert.equal(git(site, "rev-parse", "main"), before, "local main follows the remote again");
