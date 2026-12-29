@@ -222,6 +222,16 @@ editors (**Open in Lorequill Editor** / **Open as Text**).
   same tools are in the menu of the table button in the toolbar and in the command palette under
   _Lorequill Table_.
 - **Find and replace** search the whole page. Replace All is one undo step.
+- **Spell checking.** Lorequill has no spell checker of its own, but the editor shows the problems
+  that other extensions report for the page, so a spell checker such as
+  [Code Spell Checker](https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker)
+  works in it. English is included. For German, also install _German - Code Spell Checker_ and set
+  `cSpell.language` to `en,de`, or install _Swiss German - Code Spell Checker_ and set it to
+  `en,de-CH`. These dictionaries can need a newer VS Code version than Lorequill. Unknown words are
+  underlined in the text, also in admonitions and content tabs, and are listed in the
+  **Problems** view. In **Edit**, words in a table grid or in the hidden front matter are not
+  underlined; **Source** shows them. Suggestions and **Add to dictionary** are not offered in the
+  Lorequill editor: choose **Open as Text**, then press `Ctrl+.` on the word.
 - **Save, undo, redo** are VS Code's own. `Ctrl+S`, Auto Save, and hot exit work as for any file.
   Saving never commits, checks, pushes, or switches branches.
 - **Links.** **Insert Link** lets you choose a page and optionally a heading,
