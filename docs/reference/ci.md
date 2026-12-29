@@ -22,7 +22,7 @@ a different engine:
 ```yaml
 # .lorequill/config.yaml
 checks:
-  engine_version: 0.6.0 # the engine version of the pinned Action
+  engine_version: 0.7.0 # the engine version of the pinned Action
 ```
 
 ```yaml

@@ -7,6 +7,8 @@ the check engine, the CLI, and the GitHub Action. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
 ### Added
 
 - **Get Latest Changes** brings the base branch, and the current branch, up to date with the
@@ -194,7 +196,8 @@ identifier `potamico.vscode-lorequill`.
 - User guide, specification, decisions, privacy notice, release procedure, and acceptance
   traceability.
 
-[Unreleased]: https://github.com/potamico/lorequill/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/potamico/lorequill/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/potamico/lorequill/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/potamico/lorequill/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/potamico/lorequill/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/potamico/lorequill/compare/v0.4.0...v0.5.0
