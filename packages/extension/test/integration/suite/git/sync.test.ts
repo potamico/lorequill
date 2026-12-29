@@ -93,7 +93,9 @@ suite("Get latest changes and clean up after merge", () => {
     assert.equal(outcome?.kind, "done");
     assert.deepEqual(outcome.baseUpdate, { kind: "updated", commits: 1 });
     assert.equal(git(site, "rev-parse", "main"), git(remote, "rev-parse", "refs/heads/main"));
-    assert.equal(await readFile(path.join(site, "docs", "theirs.md"), "utf8"), "# Theirs\n");
+    // Git for Windows may check the file out with CRLF (core.autocrlf).
+    const theirs = await readFile(path.join(site, "docs", "theirs.md"), "utf8");
+    assert.equal(theirs.replace(/\r\n/g, "\n"), "# Theirs\n");
   });
 
   test("after a squash merge, the branch is recognized and cleaned up with consent", async () => {

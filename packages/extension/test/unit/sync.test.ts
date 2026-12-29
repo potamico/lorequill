@@ -17,6 +17,9 @@ import {
 
 const ISOLATED = { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
 
+/** Each test runs Git dozens of times; on Windows, every Git process takes much longer to start. */
+const GIT_TEST_TIMEOUT_MS = 60_000;
+
 interface Clone {
   readonly root: string;
   git(...args: string[]): string;
@@ -32,7 +35,7 @@ afterEach(async () => {
     ),
   );
   parents = [];
-});
+}, GIT_TEST_TIMEOUT_MS);
 
 function run(cwd: string, args: readonly string[]): string {
   return execFileSync("git", args, {
@@ -142,7 +145,7 @@ function squashMerge(other: Clone, branch: string): void {
   other.git("push", "-q", "origin", "main");
 }
 
-describe("getLatest", () => {
+describe("getLatest", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
   it("fast-forwards the checked-out base branch and updates its files", async () => {
     const { local, other } = await setup();
     other.commit("c.md", "# C\n");
@@ -298,7 +301,7 @@ describe("getLatest", () => {
   });
 });
 
-describe("cleanUp", () => {
+describe("cleanUp", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
   it("after a squash merge, switches to the updated base and deletes the local branch", async () => {
     const { local, other } = await setup();
     pushedBranch(local, "feature/b");
@@ -421,7 +424,7 @@ describe("cleanUp", () => {
   });
 });
 
-describe("Git building blocks", () => {
+describe("Git building blocks", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
   it("relates commits and proves containment for rebased changes", async () => {
     const { local, other } = await setup();
     const git = new GitBinary("git", local.root);
