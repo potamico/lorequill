@@ -21,7 +21,21 @@ interface Manifest {
     menus: Record<string, { command: string; when?: string }[]>;
     keybindings?: { command: string; key: string; when?: string }[];
     yamlValidation?: { fileMatch: string; url: string }[];
+    walkthroughs?: Walkthrough[];
   };
+}
+
+interface Walkthrough {
+  id: string;
+  title: string;
+  description: string;
+  steps: {
+    id: string;
+    title: string;
+    description: string;
+    media: { svg?: string; image?: string; altText: string };
+    completionEvents: string[];
+  }[];
 }
 
 const packageRoot = resolve(import.meta.dirname, "../..");
@@ -265,6 +279,80 @@ describe("Outline view", () => {
       ({ command }) => command === "lorequill.outline.reveal",
     );
     expect(entry?.when).toBe("false");
+  });
+});
+
+describe("getting-started walkthrough", () => {
+  const walkthroughs = manifest.contributes.walkthroughs ?? [];
+  const steps = walkthroughs.flatMap((walkthrough) => walkthrough.steps);
+  const commands = new Set(manifest.contributes.commands.map(({ command }) => command));
+  /** Commands of VS Code itself, and the focus command VS Code generates for the Pages view. */
+  const builtIn = new Set(["vscode.openFolder", "lorequill.pages.focus"]);
+  const descriptions = (language: Record<string, string>): string[] =>
+    steps.map(({ description }) => language[description.slice(1, -1)] ?? "");
+
+  it("leads from opening a folder to submitting for review", () => {
+    expect(walkthroughs.map(({ id }) => id)).toEqual(["gettingStarted"]);
+    expect(steps.map(({ id }) => id)).toEqual([
+      "openFolder",
+      "createProfile",
+      "editPage",
+      "checkPages",
+      "commit",
+      "submit",
+    ]);
+  });
+
+  it("links every step to a command that exists, in both languages", () => {
+    for (const text of [...descriptions(english), ...descriptions(german)]) {
+      const links = [...text.matchAll(/\(command:([\w.]+)\)/g)].map((match) => match[1] ?? "");
+      expect(links.length, text).toBe(1);
+      for (const command of links) {
+        expect(commands.has(command) || builtIn.has(command), command).toBe(true);
+      }
+    }
+  });
+
+  it("links the same commands and documentation in English and German", () => {
+    const targets = (text: string): string[] =>
+      [...text.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1] ?? "");
+    const germanDescriptions = descriptions(german);
+    descriptions(english).forEach((text, index) => {
+      expect(targets(germanDescriptions[index] ?? ""), steps[index]?.id).toEqual(targets(text));
+    });
+  });
+
+  it("links documentation only on the published site", () => {
+    for (const text of descriptions(english)) {
+      for (const match of text.matchAll(/\]\((https?:[^)]+)\)/g)) {
+        expect(match[1]).toMatch(/^https:\/\/lorequill\.potamico\.org\//);
+      }
+    }
+  });
+
+  it("completes steps on contributed commands or context keys only", () => {
+    for (const { id, completionEvents } of steps) {
+      expect(completionEvents.length, id).toBeGreaterThan(0);
+      for (const event of completionEvents) {
+        const command = /^onCommand:(.+)$/.exec(event)?.[1];
+        if (command !== undefined) {
+          expect(commands.has(command) || builtIn.has(command), event).toBe(true);
+        } else {
+          expect(event, id).toMatch(/^onContext:/);
+        }
+      }
+    }
+  });
+
+  it("shows packaged media with a translated alternative text", () => {
+    const packaged = readFileSync(resolve(packageRoot, ".vscodeignore"), "utf8");
+    expect(packaged).toContain("!resources/**");
+    for (const { id, media } of steps) {
+      const file = media.svg ?? media.image ?? "";
+      expect(file, id).toMatch(/^resources\//);
+      expect(existsSync(resolve(packageRoot, file)), file).toBe(true);
+      expect(media.altText, id).toMatch(/^%.+%$/);
+    }
   });
 });
 

@@ -51,6 +51,9 @@ templates are described in the [user guide](user-guide.md#properties).
 3. Open the Lorequill view in the activity bar. **Pages** lists the pages; selecting one opens it
    in the Lorequill editor.
 
+The walkthrough **Get Started with Lorequill** on VS Code's Welcome page (**Help > Welcome**) shows
+the next steps in the editor: edit and check a page, commit, and submit for review.
+
 ## 3. Check in CI
 
 Add the [checks Action](reference/ci.md) to the repository's workflows, so that pull requests run
