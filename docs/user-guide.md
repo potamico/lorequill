@@ -296,6 +296,34 @@ name, and submits from there; your commits and uncommitted changes move along, a
 base branch returns to the state on GitHub, so it stays clean for the next change. Submitting from a
 detached HEAD is not possible. After submitting, the status bar links to the pull request.
 
+## Get latest changes
+
+**Get Latest Changes** (in the Source Control title bar's **...** menu and the command palette)
+brings your copy up to date with the remote before you start. It fetches the remote and moves the
+base branch (`review.base_branch`, or the remote's default branch) forward to the remote's state.
+On another branch, the base branch is updated without switching to it, and your branch gets what
+others pushed to it, for example suggestions accepted on the host.
+
+Nothing is merged, rebased, or reset: a branch is only moved forward, and a branch with commits
+that are not on the remote stays as it is, with an explanation. Uncommitted changes stay; if Git
+would have to overwrite them, nothing changes and Lorequill asks you to commit them first. If the
+changes of your branch are already on the base branch, Lorequill offers **Clean Up**.
+
+## Clean up after the merge
+
+When your pull request is merged, **Clean Up After Merge** switches to the base branch, brings it up
+to date, and deletes your local branch, so the next change starts from a clean state. Uncommitted
+changes move along. Lorequill deletes the branch only after asking you, and only when Git proves
+that every change of the branch is on the remote base branch, also after a squash or rebase merge.
+If the base branch changed the same lines again since, or the branch has commits that were not
+merged, nothing is changed; delete such a branch in Source Control yourself if you no longer need
+it. The branch on the remote is never touched.
+
+Both commands work with any Git remote, such as GitHub, GitLab, Gitea, or a plain SSH server, and
+never sign in to a host. They use the remote of the branch's upstream, otherwise `origin`. Without
+`review.base_branch`, the base branch is the remote's default branch as `git clone` records it; if
+Lorequill cannot tell it, it asks you to set `review.base_branch`.
+
 ## CI
 
 The [Lorequill checks Action](reference/ci.md) runs the same check engine in GitHub Actions.

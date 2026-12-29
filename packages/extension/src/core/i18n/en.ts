@@ -395,6 +395,43 @@ export const en = {
     "The push failed: the remote could not be reached. Your commits are kept; try again later.",
   "submit.push.failed": "The push failed. Your commits are kept; you can try again.",
   "submit.pushedRetry": "The branch is pushed; submitting again creates no duplicate.",
+  "sync.progress.getLatest": "Getting the latest changes…",
+  "sync.fetched": "Got the latest changes from the remote.",
+  "sync.update.up-to-date": "{name} is up to date.",
+  "sync.update.updated": "{name} now has the latest changes (new commits: {commits}).",
+  "sync.update.ahead": "{name} has commits that are not on the remote yet and was left as it is.",
+  "sync.update.diverged":
+    "{name} and the remote both have commits that the other does not have, so {name} was left as it is. Resolve this in Source Control.",
+  "sync.update.refused":
+    "{name} was not updated, because Git would have overwritten uncommitted changes. Commit them, then get the latest changes again.",
+  "sync.update.changed": "{name} changed meanwhile and was left as it is. Try again.",
+  "sync.baseAheadHint": "Submit for Review moves these commits to their own branch.",
+  "sync.mergedHint": "The changes of {branch} are on {base}, so you can clean up the branch.",
+  "sync.cleanUp": "Clean Up",
+  "sync.cleanUp.title": "Switch to {base} and delete the local branch {branch}?",
+  "sync.cleanUp.contained": "Every change of {branch} is on {base}.",
+  "sync.cleanUp.detail":
+    "Lorequill switches to {base}, gets its latest changes from {remote}, and deletes the local branch {branch}. Uncommitted changes move along. The branch on the remote is not changed.",
+  "sync.cleanUp.confirm": "Clean Up",
+  "sync.cleanUp.onBase": "You are on {base}; there is no branch to clean up.",
+  "sync.cleanUp.notMerged":
+    "Not every change of {branch} is on {base} yet, so nothing was changed. Clean up after the review is merged. If {base} changed the same lines again since, delete the branch in Source Control yourself.",
+  "sync.cleanUp.checkoutFailed": "Switching to {base} failed, so nothing was deleted.",
+  "sync.cleanUp.done": "Switched to {base} and deleted the local branch {branch}.",
+  "sync.cleanUp.kept": "Switched to {base}. The branch {branch} changed meanwhile and was kept.",
+  "sync.blocked.detached-head": "HEAD is detached. Check out a branch first.",
+  "sync.blocked.unborn-branch": "The branch has no commits yet. Commit first.",
+  "sync.blocked.conflicts":
+    "The repository has merge conflicts. Resolve them in Source Control first.",
+  "sync.blocked.no-remote": "The repository has no remote. Add one in Source Control first.",
+  "sync.blocked.unsafe-name": "Lorequill cannot safely use the name of this branch or remote.",
+  "sync.blocked.unknown-base":
+    "Lorequill cannot tell the base branch of this repository. Set review.base_branch in the profile, for example main.",
+  "sync.blocked.no-base": "The base branch {base} does not exist on the remote.",
+  "sync.fetch.auth":
+    "Getting the latest changes failed: Git could not authenticate with the remote.",
+  "sync.fetch.network": "Getting the latest changes failed: the remote could not be reached.",
+  "sync.fetch.failed": "Getting the latest changes failed.",
   "submit.signInAgain": "Sign In Again",
   "submit.host.auth": "GitHub did not accept the sign-in.",
   "submit.host.forbidden": "GitHub refused the request for this account.",

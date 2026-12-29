@@ -66,6 +66,19 @@ export class ReviewStore implements vscode.Disposable {
     this.emitter.fire();
   }
 
+  /** Forgets the review of a deleted branch. */
+  async clearReview(root: vscode.Uri, branch: string): Promise<void> {
+    const key = `${root.toString()}#${branch}`;
+    const reviews = this.reviews();
+    if (Object.hasOwn(reviews, key)) {
+      await this.memento.update(
+        REVIEWS_KEY,
+        Object.fromEntries(Object.entries(reviews).filter(([name]) => name !== key)),
+      );
+      this.emitter.fire();
+    }
+  }
+
   /** Submit is blocked for the repository at `root`. */
   blocksSubmit(root: vscode.Uri): boolean {
     return blocksSubmit(this.state(root));

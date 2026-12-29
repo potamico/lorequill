@@ -17,6 +17,8 @@ import type { PagesTreeProvider } from "./pages/pages-view";
 import type { PropertiesViewProvider } from "./properties/properties-view";
 import type { ReviewStatusBar, ReviewStore } from "./review/review-status";
 import type { SubmitPrompts, SubmitService } from "./review/submit-service";
+import type { SyncPrompts, SyncService } from "./review/sync-service";
+import type { CleanUpOutcome, GetLatestOutcome } from "./core/git/sync-flow";
 
 /** Snapshot of one element of a tree view, for tests. */
 export interface TreeSnapshot {
@@ -47,6 +49,14 @@ export interface SubmitAnswers {
   readonly title?: string;
   /** Name of the branch to create when submitting from the base branch. */
   readonly branch?: string;
+}
+
+/** Scripted answers for `Get Latest Changes` and `Clean Up After Merge`. */
+export interface SyncAnswers {
+  readonly folder?: string;
+  readonly remote?: string;
+  /** Confirms the clean-up; without it, the clean-up is cancelled at its question. */
+  readonly confirm?: boolean;
 }
 
 /** Scripted answers for page creation; a missing answer cancels at its prompt. */
@@ -103,6 +113,10 @@ export interface LorequillInternalApi {
   }>;
   /** Runs `Submit for Review` with the given answers instead of prompts. */
   readonly submit: (answers: SubmitAnswers) => Promise<SubmitOutcome | undefined>;
+  /** Runs `Get Latest Changes` with the given answers instead of prompts. */
+  readonly getLatest: (answers: SyncAnswers) => Promise<GetLatestOutcome | undefined>;
+  /** Runs `Clean Up After Merge` with the given answers instead of prompts. */
+  readonly cleanUp: (answers: SyncAnswers) => Promise<CleanUpOutcome | undefined>;
   /** Replaces the review host of every remote by a fresh mock host, which is returned. */
   readonly useMockHost: () => MockReviewHost;
   /** Creates a page like the plus action of a directory, with the given answers. */
@@ -127,6 +141,7 @@ export interface TestApiDependencies {
   readonly gitProbe: GitProbe;
   readonly commits: CommitService;
   readonly submissions: SubmitService;
+  readonly sync: SyncService;
   readonly reviewStore: ReviewStore;
   readonly reviewStatus: ReviewStatusBar;
   readonly translate: Translate;
@@ -172,6 +187,13 @@ function submitPrompts(answers: SubmitAnswers): SubmitPrompts {
   };
 }
 
+function syncPrompts(answers: SyncAnswers): SyncPrompts {
+  return {
+    chooseRemote: () => Promise.resolve(answers.remote),
+    confirmCleanUp: () => Promise.resolve(answers.confirm ?? false),
+  };
+}
+
 function newPagePrompts(answers: NewPageAnswers): NewPagePrompts {
   return {
     chooseFolder: () => Promise.resolve(undefined),
@@ -206,6 +228,8 @@ export function createTestApi(deps: TestApiDependencies): LorequillInternalApi {
     commit: (answers) => commits.commit(answers.folder, commitPrompts(answers)),
     verifyCommit: (folder) => commits.verify(folder),
     submit: (answers) => submissions.submit(answers.folder, submitPrompts(answers)),
+    getLatest: (answers) => deps.sync.getLatest(answers.folder, syncPrompts(answers)),
+    cleanUp: (answers) => deps.sync.cleanUp(answers.folder, syncPrompts(answers)),
     useMockHost: () => {
       const host = new MockReviewHost();
       submissions.setHostResolver(() => host);

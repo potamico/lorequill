@@ -34,6 +34,8 @@ export interface GitRepository {
   status(): Promise<void>;
   /** Fetches `ref` from `remote` with VS Code's credential handling. */
   fetch(remote?: string, ref?: string, depth?: number): Promise<void>;
+  /** Checks out a branch or commit; Git refuses rather than overwrite local changes. */
+  checkout(treeish: string): Promise<void>;
   /** Creates a branch at `HEAD` (or `ref`) and checks it out when `checkout` is set. */
   createBranch(name: string, checkout: boolean, ref?: string): Promise<void>;
   /** Pushes a branch; Lorequill never passes the force argument. */

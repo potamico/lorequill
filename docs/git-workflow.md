@@ -81,8 +81,36 @@ pull request, or updates the open one of the same branch:
 
 Signing in to GitHub happens through VS Code's own GitHub account, only when you submit. A failed
 push or request leaves your commits as they are, and submitting again never creates a duplicate.
-Lorequill never merges, deletes branches, rebases, or force-pushes, and resets nothing except the
-local base branch after branching off as described in step 1, where no commit is lost.
+Submit for Review never merges, deletes branches, rebases, or force-pushes, and resets nothing
+except the local base branch after branching off as described in step 1, where no commit is lost.
+If the pull request of the branch is already merged, it offers **Clean Up After Merge**.
+
+## Get latest changes and clean up after merge
+
+**Get Latest Changes** and **Clean Up After Merge** complete the cycle around Commit and Submit.
+They work with any Git remote, not only GitHub, and never ask a host or sign in:
+
+- **Remote and base branch.** The remote of the branch's upstream, otherwise `origin`, otherwise
+  the one you choose. The base branch is `review.base_branch`, otherwise the remote's default
+  branch (`refs/remotes/<remote>/HEAD`, recorded by `git clone` and, since Git 2.48, by fetch).
+  Fetching runs through VS Code's Git extension with your credentials.
+- **Get Latest Changes** fetches the remote and fast-forwards the base branch: with
+  `git merge --ff-only` when it is checked out, otherwise by moving the branch atomically with
+  `git update-ref` against its old commit. The current branch is fast-forwarded to its upstream
+  as well. A branch with commits that are not on the remote, or with diverged history, is left as
+  it is. Git refuses a fast-forward that would overwrite uncommitted changes; nothing changes
+  then. A fast-forward runs the repository's `post-merge` hook, as on the command line.
+- **Clean Up After Merge** first proves that every change of the current branch is on the remote
+  base branch: the branch is an ancestor of it (a merge commit or a fast-forward), or merging it
+  into the base branch would not change the base branch's tree (`git merge-tree --write-tree`,
+  Git 2.38 or newer), which also holds after a squash or rebase merge. Only then, and after your
+  confirmation, it checks out the base branch (creating it from the remote if needed), fast-forwards
+  it, and deletes the local branch with `git update-ref -d` against the commit it checked, so a
+  branch that moved meanwhile is kept. The remote branch is not deleted.
+
+If the base branch changed the same lines again after a squash merge, the proof fails and the
+branch is kept: Lorequill does not guess. Neither command merges with a merge commit, rebases,
+resets, or discards anything.
 
 ## Status bar
 

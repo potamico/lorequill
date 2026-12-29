@@ -265,6 +265,17 @@
         "icon": "$(git-pull-request-create)"
       },
       {
+        "command": "lorequill.getLatest",
+        "title": "%lorequill.command.getLatest%",
+        "category": "Lorequill",
+        "icon": "$(repo-pull)"
+      },
+      {
+        "command": "lorequill.cleanUp",
+        "title": "%lorequill.command.cleanUp%",
+        "category": "Lorequill"
+      },
+      {
         "command": "lorequill.openReview",
         "title": "%lorequill.command.openReview%",
         "category": "Lorequill"
@@ -538,6 +549,14 @@
           "when": "lorequill.enabled && isWorkspaceTrusted"
         },
         {
+          "command": "lorequill.getLatest",
+          "when": "lorequill.enabled && isWorkspaceTrusted"
+        },
+        {
+          "command": "lorequill.cleanUp",
+          "when": "lorequill.enabled && isWorkspaceTrusted"
+        },
+        {
           "command": "lorequill.openReview",
           "when": "false"
         }
@@ -576,6 +595,16 @@
           "command": "lorequill.submit",
           "when": "scmProvider == git && lorequill.enabled && isWorkspaceTrusted",
           "group": "navigation@-9"
+        },
+        {
+          "command": "lorequill.getLatest",
+          "when": "scmProvider == git && lorequill.enabled && isWorkspaceTrusted",
+          "group": "lorequill@1"
+        },
+        {
+          "command": "lorequill.cleanUp",
+          "when": "scmProvider == git && lorequill.enabled && isWorkspaceTrusted",
+          "group": "lorequill@2"
         }
       ],
       "webview/context": [

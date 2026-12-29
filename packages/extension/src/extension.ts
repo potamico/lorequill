@@ -140,6 +140,7 @@ export function activate(context: vscode.ExtensionContext): LorequillInternalApi
     gitProbe: createGitProbe(git, registry),
     commits: review.commits,
     submissions: review.submissions,
+    sync: review.sync,
     reviewStore: review.store,
     reviewStatus: review.statusBar,
     translate,
